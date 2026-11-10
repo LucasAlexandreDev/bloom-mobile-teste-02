@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Botão da tela inicial: degradê horizontal (cor 1 -> cor 2) -->
+    <color name="button_start_screen_1">#798F46</color>
+    <color name="button_start_screen_2">#456428</color>
+    <color name="button_border">#FF9CB171</color>
+    <color name="button_text">#FFF0E5D1</color>
+
+    <!--| Texto da mensagem de boas-vindas |-->
+    <color name="start_screen_message">#FFF0E5D1</color>
+
+    <!--| Fundo do ícone do app |-->
+    <color name="ic_launcher_background">#FFFFFF</color>
+</resources>

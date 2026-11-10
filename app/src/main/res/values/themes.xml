@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema da Activity (tela cheia, sem barra de título).
+         A aparência real do app é definida pelo BloomTheme em theme/Theme.kt. -->
+    <style name="Theme.BloomMobile" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Bloom</string>
+
+    <!--| StartScreen |-->
+    <string name="start_screen_message">Seja bem-vindo ao\nBloom!</string>
+
+</resources>
