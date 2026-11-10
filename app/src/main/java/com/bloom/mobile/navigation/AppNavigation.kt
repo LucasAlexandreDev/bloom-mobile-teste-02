@@ -9,24 +9,36 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.bloom.mobile.view.screen.SplashScreen
 import com.bloom.mobile.view.screen.StartScreen
 
 @Composable
 fun AppNavigation() {
-
-    // Controla a pilha de telas (backstack)
     val navController = rememberNavController()
 
-    // NavHost = lista de telas do app. A primeira a abrir é a startDestination
     NavHost(
-        navController    = navController,
-        startDestination = BloomRoutes.START
+        navController = navController,
+        startDestination = BloomRoutes.Splash
     ) {
+        composable(BloomRoutes.Splash) {
+            SplashScreen(
+                onAnimationFinished = {
+                    navController.navigate(BloomRoutes.START) {
+                        popUpTo(BloomRoutes.Splash) { inclusive = true }
+                    }
+                }
+            )
+        }
 
         composable(BloomRoutes.START) {
             StartScreen(
-                onStartClick = { }
+                onStartClick = {
+                    // Defina para onde a aplicação deve ir ao clicar no botão de início
+                    // Exemplo: navController.navigate(BloomRoutes.LOGIN)
+                }
             )
         }
+
+        // Adicione as próximas rotas do projeto aqui...
     }
 }

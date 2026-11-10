@@ -1,6 +1,18 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Tema da Activity (tela cheia, sem barra de título).
-         A aparência real do app é definida pelo BloomTheme em theme/Theme.kt. -->
-    <style name="Theme.BloomMobile" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Tema principal da aplicação -->
+    <style name="Theme.BloomMobile" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Suas configurações de tema existentes -->
+    </style>
+
+    <!-- Tema Nativo da Splash Screen (Limpo para exibir apenas a sua animação) -->
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+        <!-- Cor de fundo igual ao tom de fundo inicial da sua animação (Grafite/Escuro) -->
+        <item name="windowSplashScreenBackground">#1F2937</item>
+
+        <!-- Define o ícone como transparente para NÃO mostrar a logo estática nativa -->
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+
+        <!-- Transita diretamente para o tema principal do app -->
+        <item name="postSplashScreenTheme">@style/Theme.BloomMobile</item>
+    </style>
 </resources>
