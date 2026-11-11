@@ -82,14 +82,14 @@ fun LoginScreen(
         ) {
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Logo menor, alinhada à esquerda. O offset puxa a logo um pouco
+            // Logo menor, alinhada à esquerda
             Image(
-                painter = painterResource(id = R.drawable.logo_bloom),
+                painter = painterResource(id = R.drawable.logo_login),
                 contentDescription = "Logo do Bloom",
                 modifier = Modifier
-                    .size(180.dp)
+                    .size(280.dp)
                     .align(Alignment.Start)
-                    .offset(x = (-24).dp)
+                    .offset(x = (-60).dp, y = (-90).dp)
             )
 
             // Espaço entre a logo e o título (deixa o urso do fundo aparecer)
@@ -168,8 +168,9 @@ fun LoginScreen(
                 SocialButton(
                     icone = R.drawable.login_google,
                     descricao = "Entrar com Google",
-                    onClick = onGoogleClick
+                    onClick = onGoogleClick,
                 )
+
                 SocialButton(
                     icone = R.drawable.login_facebook,
                     descricao = "Entrar com Facebook",
