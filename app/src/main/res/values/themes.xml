@@ -1,18 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <!-- Tema principal da aplicação -->
     <style name="Theme.BloomMobile" parent="android:Theme.Material.Light.NoActionBar">
-        <!-- Suas configurações de tema existentes -->
+
+        <!-- Cor de segurança enquanto a interface do aplicativo é inicializada -->
+        <item name="android:windowBackground">@color/splash_background</item>
+
     </style>
 
-    <!-- Tema Nativo da Splash Screen (Limpo para exibir apenas a sua animação) -->
+    <!-- Tema nativo da Splash Screen -->
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
-        <!-- Cor de fundo igual ao tom de fundo inicial da sua animação (Grafite/Escuro) -->
-        <item name="windowSplashScreenBackground">#1F2937</item>
 
-        <!-- Define o ícone como transparente para NÃO mostrar a logo estática nativa -->
+        <!-- Cor aproximada do primeiro quadro no Android 12 ou superior -->
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+
+        <!-- Poster em tela cheia como fundo em versões anteriores ao Android 12 -->
+        <item name="android:windowBackground">@drawable/bloom_splash_poster</item>
+
+        <!-- Remove o ícone estático central da Splash Screen nativa -->
         <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
 
-        <!-- Transita diretamente para o tema principal do app -->
+        <!-- Transfere para o tema principal do aplicativo -->
         <item name="postSplashScreenTheme">@style/Theme.BloomMobile</item>
+
     </style>
+
 </resources>

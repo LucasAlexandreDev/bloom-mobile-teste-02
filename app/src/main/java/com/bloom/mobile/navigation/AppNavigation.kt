@@ -1,44 +1,74 @@
-/*
-    Arquivo: AppNavigation.kt
-    Autor: Lucas Alexandre da Silva
-    Descrição: Gerencia a navegação entre as telas do Bloom (Navigation Compose)
- */
 package com.bloom.mobile.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.bloom.mobile.view.screen.LoginScreen
 import com.bloom.mobile.view.screen.SplashScreen
 import com.bloom.mobile.view.screen.StartScreen
 
 @Composable
 fun AppNavigation() {
+
+    // Controla a pilha de telas.
     val navController = rememberNavController()
 
     NavHost(
         navController = navController,
-        startDestination = BloomRoutes.Splash
+        startDestination = BloomRoutes.SPLASH
     ) {
-        composable(BloomRoutes.Splash) {
+
+        // Reproduz a animação antes de mostrar a tela inicial.
+        composable(BloomRoutes.SPLASH) {
+
             SplashScreen(
                 onAnimationFinished = {
+
                     navController.navigate(BloomRoutes.START) {
-                        popUpTo(BloomRoutes.Splash) { inclusive = true }
+
+                        // Remove a Splash da pilha de navegação.
+                        popUpTo(BloomRoutes.SPLASH) {
+                            inclusive = true
+                        }
+
+                        // Evita duplicar a tela inicial.
+                        launchSingleTop = true
                     }
                 }
             )
         }
 
+        // Tela inicial.
         composable(BloomRoutes.START) {
+
             StartScreen(
                 onStartClick = {
-                    // Defina para onde a aplicação deve ir ao clicar no botão de início
-                    // Exemplo: navController.navigate(BloomRoutes.LOGIN)
+                    navController.navigate(BloomRoutes.LOGIN)
                 }
             )
         }
 
-        // Adicione as próximas rotas do projeto aqui...
+        // Tela de login.
+        composable(BloomRoutes.LOGIN) {
+
+            LoginScreen(
+                onLoginClick = { _, _ ->
+                    // TODO: autenticação.
+                },
+                onForgotPasswordClick = {
+                    // TODO: recuperação de senha.
+                },
+                onGoogleClick = {
+                    // TODO: login com Google.
+                },
+                onFacebookClick = {
+                    // TODO: login com Facebook.
+                },
+                onCreateAccountClick = {
+                    // TODO: cadastro.
+                }
+            )
+        }
     }
 }

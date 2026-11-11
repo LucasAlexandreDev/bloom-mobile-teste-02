@@ -1,8 +1,7 @@
 /*
- * Arquivo: Theme.kt
- * Autor: Lucas Alexandre da Silva
- * Descrição: Tema do Bloom. Reúne cores e tipografia para que todas as telas
- *            tenham a mesma identidade visual. As cores vêm do arquivo colors.xml.
+    Arquivo: Theme.kt
+    Autor: Lucas Alexandre da Silva
+    Descrição: Tema do Bloom. Reúne cores e tipografia para que todas as telas
  */
 package com.bloom.mobile.view.theme
 
@@ -16,7 +15,7 @@ import com.bloom.mobile.R
 fun BloomTheme(content: @Composable () -> Unit) {
     // Esquema de cores básico, lido do colors.xml.
     val cores = lightColorScheme(
-        primary = colorResource(R.color.button_start_screen_2),
+        primary = colorResource(R.color.button_start_screen_1),
         onPrimary = colorResource(R.color.button_text)
     )
 

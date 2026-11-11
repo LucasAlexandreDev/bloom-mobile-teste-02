@@ -16,13 +16,11 @@ import com.bloom.mobile.view.theme.BloomTheme
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // 1. Inicializa a SplashScreen nativa (deve ser chamada antes de super.onCreate)
-        val splashScreen = installSplashScreen()
+
+        // Inicializa a Splash Screen nativa antes de super.onCreate
+        installSplashScreen()
 
         super.onCreate(savedInstanceState)
-
-        // 2. Transita imediatamente para o Compose sem reter a janela nativa do Android
-        splashScreen.setKeepOnScreenCondition { false }
 
         enableEdgeToEdge()
 

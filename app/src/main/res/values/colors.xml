@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Cor de transição da inicialização, aproximada do primeiro quadro do vídeo -->
+    <color name="splash_background">#987549</color>
+
     <!-- Botão da tela inicial: degradê horizontal (cor 1 -> cor 2) -->
     <color name="button_start_screen_1">#798F46</color>
     <color name="button_start_screen_2">#456428</color>
@@ -11,4 +15,17 @@
 
     <!--| Fundo do ícone do app |-->
     <color name="ic_launcher_background">#FFFFFF</color>
+
+    <!-- Tela de login -->
+    <color name="login_title">#FFF0E5D1</color>
+    <color name="login_subtitle">#FF9CB171</color>
+    <color name="login_link">#FFC5D6B0</color>
+    <color name="login_button">#FF789E60</color>
+
+    <!-- Campos de texto (Input) e botões redondos: fundo e borda translúcidos -->
+    <color name="input_background">#666B7F5E</color>
+    <color name="input_border">#55A8BF90</color>
+    <color name="input_text">#FFF0E5D1</color>
+    <color name="input_hint">#FFB9C4A8</color>
+
 </resources>

@@ -1,7 +1,7 @@
 /*
- * Arquivo: Type.kt
- * Autor: Lucas Alexandre da Silva
- * Descrição: Tipografia (fontes e tamanhos de texto) do Bloom.
+    Arquivo: Type.kt
+    Autor: Lucas Alexandre da Silva
+    Descrição: Tipografia (fontes e tamanhos de texto) do Bloom
  */
 package com.bloom.mobile.view.theme
 
@@ -11,12 +11,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Fonte provisória: serifada do sistema.
-// PARA TROCAR DEPOIS: coloque o arquivo .ttf em res/font (ex.: res/font/fonte_bloom.ttf)
-// e troque a linha abaixo por:
-//   val FonteBloom = FontFamily(Font(R.font.fonte_bloom, FontWeight.Bold))
-// (importe com.bloom.mobile.R e androidx.compose.ui.text.font.Font)
-// Como todos os estilos usam FonteBloom, a troca vale para o app inteiro.
 val FonteBloom: FontFamily = FontFamily.Serif
 
 val BloomTypography = Typography(
@@ -33,5 +27,20 @@ val BloomTypography = Typography(
         fontWeight = FontWeight.Bold,
         fontSize = 18.sp,
         lineHeight = 24.sp
+    ),
+
+    // Texto dos campos e dos links.
+    bodyLarge = TextStyle(
+        fontFamily = FonteBloom,
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp,
+        lineHeight = 22.sp
+    ),
+    // Subtítulo da tela de login.
+    bodyMedium = TextStyle(
+        fontFamily = FonteBloom,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        lineHeight = 20.sp
     )
 )

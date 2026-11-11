@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/splash_background">
+
+    <!-- Player de vídeo sem controles visuais -->
+    <androidx.media3.ui.PlayerView
+        android:id="@+id/splashPlayerView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/transparent"
+        app:surface_type="texture_view"
+        app:resize_mode="zoom"
+        app:use_controller="false"
+        app:shutter_background_color="@android:color/transparent" />
+
+    <!-- Poster acima do vídeo até o primeiro quadro ser renderizado -->
+    <ImageView
+        android:id="@+id/splashPoster"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:src="@drawable/bloom_splash_poster"
+        android:scaleType="centerCrop"
+        android:contentDescription="@null" />
+
+</FrameLayout>

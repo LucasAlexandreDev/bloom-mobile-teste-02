@@ -1,4 +1,3 @@
-
 /*
     Arquivo  : StartScreen.kt
     Autor    : Lucas Alexandre da Silva
@@ -23,7 +22,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,7 +46,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,6 +55,7 @@ import kotlinx.coroutines.delay
 
 // Tempo entre uma letra e outra (menor = mais rápido)
 private const val TEMPO_POR_LETRA_MS = 90L
+
 
 @Composable
 fun StartScreen(
@@ -76,10 +74,10 @@ fun StartScreen(
 
         // Imagem de fundo
         Image(
-            painter            = painterResource(id = R.drawable.background_start_screen),
+            painter = painterResource(id = R.drawable.background_start_screen),
             contentDescription = "Imagem de fundo da aplicação",
-            modifier           = Modifier.fillMaxSize(),
-            contentScale       = ContentScale.Crop
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
         )
 
         // Conteúdo por cima do fundo
@@ -102,20 +100,20 @@ fun StartScreen(
 
                 // Logo do Bloom
                 Image(
-                    painter            = painterResource(id = R.drawable.logo_bloom),
+                    painter = painterResource(id = R.drawable.logo_bloom),
                     contentDescription = "Logo do Bloom",
-                    modifier           = Modifier.size(360.dp)
+                    modifier = Modifier.size(360.dp)
                 )
 
                 // Mensagem animada em formato de arco
                 TextoAnimado(
-                    texto            = mensagem,
-                    modifier         = Modifier.padding(top = 210.dp),
-                    style            = MaterialTheme.typography.titleLarge,
-                    color            = colorResource(R.color.start_screen_message),
-                    textAlign        = TextAlign.Center,
-                    alturaArco       = 12.dp,
-                    inclinacaoMaxima = 12f
+                    texto = mensagem,
+                    modifier = Modifier.padding(top = 210.dp),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = colorResource(R.color.start_screen_message),
+                    textAlign = TextAlign.Center,
+                    alturaArco = 22.dp,
+                    inclinacaoMaxima = 8f
                 )
             }
 
@@ -126,9 +124,9 @@ fun StartScreen(
 
             // Botão de início
             StartButton(
-                texto     = "Começar",
-                onClick   = onStartClick,
-                modifier  = Modifier
+                texto = "Começar",
+                onClick = onStartClick,
+                modifier = Modifier
                     .fillMaxWidth(0.75f)
                     .height(60.dp)
             )
@@ -144,14 +142,14 @@ fun StartScreen(
 // Função responsável por animar o texto em formato de arco
 @Composable
 private fun TextoAnimado(
-    texto            : String,
-    modifier         : Modifier = Modifier,
-    style            : TextStyle = MaterialTheme.typography.titleLarge,
-    color            : Color = Color.Unspecified,
-    textAlign        : TextAlign? = TextAlign.Center,
-    tempoPorLetraMs  : Long = TEMPO_POR_LETRA_MS,
-    alturaArco       : Dp = 25.dp,
-    inclinacaoMaxima : Float = 25f
+    texto: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.titleLarge,
+    color: Color = Color.Unspecified,
+    textAlign: TextAlign? = TextAlign.Center,
+    tempoPorLetraMs: Long = TEMPO_POR_LETRA_MS,
+    alturaArco: Dp = 22.dp,
+    inclinacaoMaxima: Float = 8f
 ) {
 
     // Verifica se está sendo exibido no Preview
@@ -166,6 +164,7 @@ private fun TextoAnimado(
 
     // Executa a animação, revelando um caractere por vez
     LaunchedEffect(texto, tempoPorLetraMs) {
+
         while (quantidade < texto.length) {
 
             delay(tempoPorLetraMs)
@@ -174,7 +173,9 @@ private fun TextoAnimado(
     }
 
     // Separa o texto em linhas quando houver quebra de linha
-    val linhas = texto.split('\n')
+    val linhas = remember(texto) {
+        texto.split('\n')
+    }
 
     // Responsável por medir a largura dos caracteres
     val medidorTexto = rememberTextMeasurer()
@@ -186,18 +187,21 @@ private fun TextoAnimado(
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(alturaArco / 2)
+        verticalArrangement = Arrangement.spacedBy(alturaArco)
     ) {
 
         linhas.forEachIndexed { indiceLinha, linha ->
 
             // Mede a largura individual de cada caractere
-            val larguras = linha.map { caractere ->
+            val larguras = remember(linha, style) {
 
-                medidorTexto.measure(
-                    text = AnnotatedString(caractere.toString()),
-                    style = style
-                ).size.width.toFloat()
+                linha.map { caractere ->
+
+                    medidorTexto.measure(
+                        text = AnnotatedString(caractere.toString()),
+                        style = style
+                    ).size.width.toFloat()
+                }
             }
 
             // Calcula a largura total da linha
@@ -206,14 +210,32 @@ private fun TextoAnimado(
             // Guarda a largura acumulada dos caracteres
             var larguraAcumulada = 0f
 
+            // Define a intensidade do arco de cada linha
+            val fatorArco = if (indiceLinha == 0) {
+                1f
+            } else {
+                0.65f
+            }
+
+            // Define a inclinação de cada linha
+            val fatorInclinacao = if (indiceLinha == 0) {
+                1f
+            } else {
+                0.25f
+            }
+
+            val alturaLinha = alturaArco * fatorArco
+
+            val inclinacaoLinha = inclinacaoMaxima * fatorInclinacao
+
             // Organiza os caracteres horizontalmente
             Row(
                 modifier = Modifier.fillMaxWidth(),
 
                 horizontalArrangement = when (textAlign) {
                     TextAlign.Start -> Arrangement.Start
-                    TextAlign.End   -> Arrangement.End
-                    else            -> Arrangement.Center
+                    TextAlign.End -> Arrangement.End
+                    else -> Arrangement.Center
                 },
 
                 verticalAlignment = Alignment.CenterVertically
@@ -224,7 +246,7 @@ private fun TextoAnimado(
                     // Identifica a posição do caractere no texto completo
                     val indiceAtual = indiceInicial + indice
 
-                    // Recupera a largura real do caractere
+                    // Recupera a largura real aproximada do caractere
                     val larguraCaractere = larguras[indice]
 
                     // Calcula o centro real do caractere na linha
@@ -245,11 +267,11 @@ private fun TextoAnimado(
 
                     // As extremidades ficam mais baixas que o centro
                     val deslocamento =
-                        alturaArco * (posicao * posicao)
+                        alturaLinha * (posicao * posicao)
 
                     // Inclina as letras acompanhando o formato do arco
                     val inclinacao =
-                        inclinacaoMaxima * posicao
+                        inclinacaoLinha * posicao
 
                     Text(
                         text = caractere.toString(),
@@ -287,8 +309,8 @@ private fun TextoAnimado(
 // Função responsável por gerar o botão da tela de início
 @Composable
 private fun StartButton(
-    texto   : String,
-    onClick : () -> Unit,
+    texto: String,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
 
@@ -324,26 +346,36 @@ private fun StartButton(
 
         // Ícone da folha
         Image(
-            painter            = painterResource(id = R.drawable.button_start_folha),
-            contentDescription = "Icone da folha",
-            modifier           = Modifier.size(30.dp)
+            painter = painterResource(id = R.drawable.button_start_folha),
+            contentDescription = "Ícone da folha",
+            modifier = Modifier.size(30.dp)
         )
 
         // Texto do botão
         Text(
-            text      = texto,
-            modifier  = Modifier.weight(1f),
-            style     = MaterialTheme.typography.labelLarge,
-            color     = colorResource(R.color.button_text),
+            text = texto,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.labelLarge,
+            color = colorResource(R.color.button_text),
             textAlign = TextAlign.Center,
-            fontSize  = 25.sp
+            fontSize = 25.sp
         )
 
         // Ícone da seta
         Image(
-            painter            = painterResource(id = R.drawable.button_start_seta),
-            contentDescription = "Icone da seta",
-            modifier           = Modifier.size(33.dp)
+            painter = painterResource(id = R.drawable.button_start_seta),
+            contentDescription = "Ícone da seta",
+            modifier = Modifier.size(33.dp)
+        )
+    }
+}
+
+@Composable
+private fun StartScreenPreview() {
+
+    BloomTheme {
+        StartScreen(
+            onStartClick = {}
         )
     }
 }
