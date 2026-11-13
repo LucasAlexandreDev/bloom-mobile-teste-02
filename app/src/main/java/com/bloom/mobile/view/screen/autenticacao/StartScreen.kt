@@ -1,381 +1,433 @@
-/*
-    Arquivo  : StartScreen.kt
-    Autor    : Lucas Alexandre da Silva
-    Descrição: Tela inicial da autenticação do Bloom
-*/
+package com.bloom.mobile.view.screen.autenticacao
 
-package com.bloom.mobile.view.screen
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.bloom.mobile.R
-import com.bloom.mobile.view.theme.BloomTheme
+import androidx.compose.material3.Text
+
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PathMeasure
+import android.graphics.Typeface
+import android.graphics.Color as AndroidColor
+
 import kotlinx.coroutines.delay
 
-// Tempo entre uma letra e outra (menor = mais rápido)
-private const val TEMPO_POR_LETRA_MS = 90L
 
+/* =========================================================
+   TELA INICIAL
+   ========================================================= */
 
 @Composable
 fun StartScreen(
-    onStartClick: () -> Unit,
-    modifier: Modifier = Modifier
+    onStartClick: () -> Unit = {}
 ) {
 
-    // Mensagem da tela inicial
-    val mensagem = stringResource(R.string.start_screen_message)
-
-    // ---| Start Screen (elementos) |---
-
-    Box(
-        modifier = modifier.fillMaxSize()
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxSize()
     ) {
+        /* DIMENSÕES DA TELA */
 
-        // Imagem de fundo
+        val larguraTela = this.maxWidth
+        val alturaTela = this.maxHeight
+
+        /* IMAGEM DE FUNDO */
+
         Image(
-            painter = painterResource(id = R.drawable.background_start_screen),
-            contentDescription = "Imagem de fundo da aplicação",
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
+            painter = painterResource(
+                id = com.bloom.mobile.R.drawable.background_start_screen
+            ),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
         )
 
-        // Conteúdo por cima do fundo
+        /* LOGO E TEXTO DE BOAS-VINDAS */
+
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .safeDrawingPadding(),
+                .align(Alignment.TopCenter)
+                .padding(top = alturaTela * 0.20f),
 
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            Spacer(
-                modifier = Modifier.height(16.dp)
-            )
+            /* LOGO BLOOM */
 
-            // Logo + mensagem
             Box(
-                contentAlignment = Alignment.TopCenter
+                modifier = Modifier
+                    .width(larguraTela * 0.66f)
+                    .height(alturaTela * 0.16f),
+
+                contentAlignment = Alignment.Center
             ) {
 
-                // Logo do Bloom
                 Image(
-                    painter = painterResource(id = R.drawable.logo_bloom),
-                    contentDescription = "Logo do Bloom",
-                    modifier = Modifier.size(360.dp)
-                )
-
-                // Mensagem animada em formato de arco
-                TextoAnimado(
-                    texto = mensagem,
-                    modifier = Modifier.padding(top = 210.dp),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = colorResource(R.color.start_screen_message),
-                    textAlign = TextAlign.Center,
-                    alturaArco = 22.dp,
-                    inclinacaoMaxima = 8f
+                    painter = painterResource(
+                        id = com.bloom.mobile.R.drawable.logo_bloom_start_screen
+                    ),
+                    contentDescription = "Logo Bloom",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            scaleX = 2.4f
+                            scaleY = 2.4f
+                        }
                 )
             }
 
-            // Espaçamento entre o conteúdo acima e o botão
-            Spacer(
-                modifier = Modifier.weight(1f)
+            /* TEXTO ANIMADO */
+
+            Spacer(modifier = Modifier.height(0.dp))
+
+            TextoAnimado(
+                modifier = Modifier
+                    .width(larguraTela * 0.90f)
+                    .height(110.dp)
+                    .offset(y = (-10).dp)
+            )
+        }
+
+        /* BOTÃO COMEÇAR E FOLHAS DECORATIVAS */
+
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = 60.dp),
+
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+
+            /* FOLHAS DO LADO ESQUERDO */
+
+            Image(
+                painter = painterResource(
+                    id = com.bloom.mobile.R.drawable.folhas_start_screen
+                ),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(
+                    width = 32.dp,
+                    height = 46.dp
+                )
             )
 
-            // Botão de início
-            StartButton(
-                texto = "Começar",
+            Spacer(modifier = Modifier.width(5.dp))
+
+            /* BOTÃO PRINCIPAL */
+
+            ButtonStart(
                 onClick = onStartClick,
                 modifier = Modifier
-                    .fillMaxWidth(0.75f)
-                    .height(60.dp)
+                    .width(larguraTela * 0.70f)
+                    .height(66.dp)
             )
 
-            Spacer(
-                modifier = Modifier.height(32.dp)
+            Spacer(modifier = Modifier.width(5.dp))
+
+            /* FOLHAS DO LADO DIREITO */
+
+            Image(
+                painter = painterResource(
+                    id = com.bloom.mobile.R.drawable.folhas_start_screen
+                ),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .size(
+                        width = 32.dp,
+                        height = 46.dp
+                    )
+                    .graphicsLayer {
+                        scaleX = -1f
+                    }
             )
         }
     }
 }
 
 
-// Função responsável por animar o texto em formato de arco
+/* =========================================================
+   TEXTO ANIMADO
+   - Exibe uma letra a cada 90 milissegundos.
+   - Divide a frase em duas linhas.
+   - Desenha as linhas em formato de arco.
+   - Centraliza as letras dentro da curva.
+   ========================================================= */
+
 @Composable
-private fun TextoAnimado(
-    texto: String,
-    modifier: Modifier = Modifier,
-    style: TextStyle = MaterialTheme.typography.titleLarge,
-    color: Color = Color.Unspecified,
-    textAlign: TextAlign? = TextAlign.Center,
-    tempoPorLetraMs: Long = TEMPO_POR_LETRA_MS,
-    alturaArco: Dp = 22.dp,
-    inclinacaoMaxima: Float = 8f
+fun TextoAnimado(
+    modifier: Modifier = Modifier
 ) {
 
-    // Verifica se está sendo exibido no Preview
-    val previa = LocalInspectionMode.current
+    val primeiraLinha = "Seja bem-vindo ao"
+    val segundaLinha = "Bloom!"
 
-    // Guarda a quantidade de caracteres já revelados
-    var quantidade by remember(texto) {
-        mutableIntStateOf(
-            if (previa) texto.length else 0
-        )
+    val fraseCompleta = "$primeiraLinha $segundaLinha"
+
+    /* TEXTO QUE SERÁ EXIBIDO GRADUALMENTE */
+
+    val textoVisivel = remember {
+        mutableStateOf("")
     }
 
-    // Executa a animação, revelando um caractere por vez
-    LaunchedEffect(texto, tempoPorLetraMs) {
+    /* ANIMAÇÃO LETRA POR LETRA */
 
-        while (quantidade < texto.length) {
+    LaunchedEffect(Unit) {
 
-            delay(tempoPorLetraMs)
-            quantidade++
+        for (indice in fraseCompleta.indices) {
+
+            textoVisivel.value =
+                fraseCompleta.substring(0, indice + 1)
+
+            delay(90)
         }
     }
 
-    // Separa o texto em linhas quando houver quebra de linha
-    val linhas = remember(texto) {
-        texto.split('\n')
+    /* SEPARAÇÃO DAS DUAS LINHAS */
+
+    val textoPrimeiraLinha = textoVisivel.value
+        .take(primeiraLinha.length)
+
+    val textoSegundaLinha = if (
+        textoVisivel.value.length > primeiraLinha.length + 1
+    ) {
+        textoVisivel.value.drop(primeiraLinha.length + 1)
+    } else {
+        ""
     }
 
-    // Responsável por medir a largura dos caracteres
-    val medidorTexto = rememberTextMeasurer()
+    /* DESENHO DO TEXTO CURVADO */
 
-    // Guarda a posição inicial de cada linha no texto original
-    var indiceInicial = 0
-
-    // Organiza as linhas verticalmente
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(alturaArco)
+    Canvas(
+        modifier = modifier.graphicsLayer {
+            translationY = (-30).dp.toPx()
+        }
     ) {
 
-        linhas.forEachIndexed { indiceLinha, linha ->
+        val largura = size.width
 
-            // Mede a largura individual de cada caractere
-            val larguras = remember(linha, style) {
+        /* CONFIGURAÇÃO DA FONTE */
 
-                linha.map { caractere ->
+        val pintura = Paint(
+            Paint.ANTI_ALIAS_FLAG
+        ).apply {
 
-                    medidorTexto.measure(
-                        text = AnnotatedString(caractere.toString()),
-                        style = style
-                    ).size.width.toFloat()
-                }
-            }
+            color = AndroidColor.rgb(
+                255,
+                246,
+                225
+            )
 
-            // Calcula a largura total da linha
-            val larguraTotal = larguras.sum()
+            textSize = 24.sp.toPx()
 
-            // Guarda a largura acumulada dos caracteres
-            var larguraAcumulada = 0f
+            typeface = Typeface.create(
+                "serif",
+                Typeface.BOLD
+            )
 
-            // Define a intensidade do arco de cada linha
-            val fatorArco = if (indiceLinha == 0) {
-                1f
-            } else {
-                0.65f
-            }
+            textAlign = Paint.Align.LEFT
 
-            // Define a inclinação de cada linha
-            val fatorInclinacao = if (indiceLinha == 0) {
-                1f
-            } else {
-                0.25f
-            }
+            /* SOMBRA SUAVE NO TEXTO */
 
-            val alturaLinha = alturaArco * fatorArco
-
-            val inclinacaoLinha = inclinacaoMaxima * fatorInclinacao
-
-            // Organiza os caracteres horizontalmente
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-
-                horizontalArrangement = when (textAlign) {
-                    TextAlign.Start -> Arrangement.Start
-                    TextAlign.End -> Arrangement.End
-                    else -> Arrangement.Center
-                },
-
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                linha.forEachIndexed { indice, caractere ->
-
-                    // Identifica a posição do caractere no texto completo
-                    val indiceAtual = indiceInicial + indice
-
-                    // Recupera a largura real aproximada do caractere
-                    val larguraCaractere = larguras[indice]
-
-                    // Calcula o centro real do caractere na linha
-                    val centroCaractere =
-                        larguraAcumulada + larguraCaractere / 2f
-
-                    // Calcula a posição relativa ao centro da linha
-                    val posicao = if (larguraTotal > 0f) {
-
-                        (
-                                (centroCaractere - larguraTotal / 2f) /
-                                        (larguraTotal / 2f)
-                                ).coerceIn(-1f, 1f)
-
-                    } else {
-                        0f
-                    }
-
-                    // As extremidades ficam mais baixas que o centro
-                    val deslocamento =
-                        alturaLinha * (posicao * posicao)
-
-                    // Inclina as letras acompanhando o formato do arco
-                    val inclinacao =
-                        inclinacaoLinha * posicao
-
-                    Text(
-                        text = caractere.toString(),
-
-                        modifier = Modifier
-                            .offset(y = deslocamento)
-                            .rotate(inclinacao),
-
-                        style = style,
-
-                        color = if (indiceAtual < quantidade) {
-                            color
-                        } else {
-                            Color.Transparent
-                        }
-                    )
-
-                    // Atualiza a largura acumulada
-                    larguraAcumulada += larguraCaractere
-                }
-            }
-
-            // Avança a posição inicial para a próxima linha
-            indiceInicial += linha.length
-
-            // Considera o caractere de quebra de linha
-            if (indiceLinha < linhas.lastIndex) {
-                indiceInicial++
-            }
+            setShadowLayer(
+                3f,
+                0f,
+                2f,
+                AndroidColor.argb(65, 0, 0, 0)
+            )
         }
+
+        /* FUNÇÃO PARA DESENHAR UMA LINHA EM ARCO */
+
+        fun desenharTextoCurvado(
+            texto: String,
+            inicioX: Float,
+            fimX: Float,
+            topo: Float,
+            base: Float
+        ) {
+
+            if (texto.isEmpty()) return
+
+            val caminho = Path()
+
+            /* CRIA A CURVA DO TEXTO */
+
+            caminho.moveTo(
+                inicioX,
+                base
+            )
+
+            caminho.quadTo(
+                (inicioX + fimX) / 2f,
+                topo,
+                fimX,
+                base
+            )
+
+            /* MEDE O COMPRIMENTO DA CURVA */
+
+            val medida = PathMeasure(
+                caminho,
+                false
+            )
+
+            /* CALCULA O TAMANHO DO TEXTO */
+
+            val larguraTexto = pintura.measureText(texto)
+
+            /* CENTRALIZA O TEXTO NO CAMINHO */
+
+            val deslocamento = (
+                    medida.length - larguraTexto
+                    ) / 2f
+
+            /* DESENHA O TEXTO NA CURVA */
+
+            drawContext.canvas.nativeCanvas.drawTextOnPath(
+                texto,
+                caminho,
+                deslocamento.coerceAtLeast(0f),
+                0f,
+                pintura
+            )
+        }
+
+        /* PRIMEIRA LINHA: SEJA BEM-VINDO AO */
+
+        desenharTextoCurvado(
+            texto = textoPrimeiraLinha,
+            inicioX = largura * 0.02f,
+            fimX = largura * 0.98f,
+            topo = 0.dp.toPx(),
+            base = 48.dp.toPx()
+        )
+
+        /* SEGUNDA LINHA: BLOOM! */
+
+        desenharTextoCurvado(
+            texto = textoSegundaLinha,
+            inicioX = largura * 0.25f,
+            fimX = largura * 0.75f,
+            topo = 40.dp.toPx(),
+            base = 75.dp.toPx()
+        )
     }
 }
 
 
-// Função responsável por gerar o botão da tela de início
+/* =========================================================
+   BOTÃO COMEÇAR
+   - Fundo com degradê verde.
+   - Imagem da planta à esquerda.
+   - Texto centralizado.
+   - Imagem da seta à direita.
+   ========================================================= */
+
 @Composable
-private fun StartButton(
-    texto: String,
+fun ButtonStart(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
 
-    val formato = RoundedCornerShape(50)
+    val formatoBotao = RoundedCornerShape(50)
 
-    // Degradê na horizontal: da cor 1 (esquerda) para a cor 2 (direita)
-    val degrade = Brush.horizontalGradient(
-
-        colors = listOf(
-            colorResource(R.color.button_start_screen_1),
-            colorResource(R.color.button_start_screen_2)
-        )
-    )
-
-    // Container do botão
-    Row(
+    Box(
         modifier = modifier
-            .clip(formato)
-            .background(
-                brush = degrade,
-                shape = formato
-            )
-            .border(
-                1.dp,
-                colorResource(R.color.button_border),
-                formato
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 24.dp),
+            .clip(formatoBotao)
 
-        verticalAlignment = Alignment.CenterVertically
+            /* DEGRADÊ DO BOTÃO */
+
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF8FA94C),
+                        Color(0xFF496C2E)
+                    )
+                )
+            )
+
+            /* BORDA DO BOTÃO */
+
+            .border(
+                width = 1.dp,
+                color = Color(0xFFB6C77A),
+                shape = formatoBotao
+            )
+
+            /* AÇÃO DO CLIQUE */
+
+            .clickable {
+                onClick()
+            }
     ) {
 
-        // Ícone da folha
+        /* PLANTA À ESQUERDA */
+
         Image(
-            painter = painterResource(id = R.drawable.button_start_folha),
-            contentDescription = "Ícone da folha",
-            modifier = Modifier.size(30.dp)
+            painter = painterResource(
+                id = com.bloom.mobile.R.drawable.button_start_folha
+            ),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .padding(start = 34.dp)
+                .size(
+                    width = 30.dp,
+                    height = 28.dp
+                )
         )
 
-        // Texto do botão
+        /* TEXTO CENTRALIZADO */
+
         Text(
-            text = texto,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.labelLarge,
-            color = colorResource(R.color.button_text),
-            textAlign = TextAlign.Center,
-            fontSize = 25.sp
+            text = "Começar",
+            color = Color(0xFFFFF4D8),
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.Serif,
+            modifier = Modifier.align(Alignment.Center)
         )
 
-        // Ícone da seta
+        /* SETA À DIREITA */
+
         Image(
-            painter = painterResource(id = R.drawable.button_start_seta),
-            contentDescription = "Ícone da seta",
-            modifier = Modifier.size(33.dp)
-        )
-    }
-}
-
-@Composable
-private fun StartScreenPreview() {
-
-    BloomTheme {
-        StartScreen(
-            onStartClick = {}
+            painter = painterResource(
+                id = com.bloom.mobile.R.drawable.seta_button
+            ),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 24.dp)
+                .size(35.dp)
         )
     }
 }

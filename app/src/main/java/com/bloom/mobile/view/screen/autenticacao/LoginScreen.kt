@@ -1,32 +1,21 @@
+
 /*
     Arquivo: LoginScreen.kt
     Autor: Lucas Alexandre da Silva
-    Descrição: Tela de login do Bloom
- */
-package com.bloom.mobile.view.screen
+    Descrição: Tela de autenticação do aplicativo Bloom.
+*/
 
-import androidx.annotation.DrawableRes
+package com.bloom.mobile.view.screen.autenticacao
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,216 +25,448 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalConfiguration
+
 import com.bloom.mobile.R
-import com.bloom.mobile.view.composable.autenticacao.BloomButton
-import com.bloom.mobile.view.composable.autenticacao.Input
+import com.bloom.mobile.view.composable.autenticacao.InputEmail
+import com.bloom.mobile.view.composable.autenticacao.InputSenha
+import com.bloom.mobile.view.composable.autenticacao.ButtonBloom
+import com.bloom.mobile.view.composable.autenticacao.CirculoRedesSociais
+
+
+/* =========================================================
+   TELA DE LOGIN
+   - Apresenta os campos de e-mail e senha.
+   - Realiza validações básicas.
+   - Direciona para recuperação de senha e cadastro.
+   - Permite rolagem quando o conteúdo ultrapassa a tela.
+   ========================================================= */
 
 @Composable
 fun LoginScreen(
-    onLoginClick: (email: String, senha: String) -> Unit,
-    onForgotPasswordClick: () -> Unit,
-    onGoogleClick: () -> Unit,
-    onFacebookClick: () -> Unit,
-    onCreateAccountClick: () -> Unit,
-    modifier: Modifier = Modifier
+    onLoginClick: (String, String) -> Unit = { _, _ -> },
+    onEsqueciSenhaClick: () -> Unit = {},
+    onCadastroClick: () -> Unit = {},
+    onGoogleClick: () -> Unit = {},
+    onFacebookClick: () -> Unit = {}
 ) {
-    // Textos digitados. rememberSaveable mantém os valores se a tela for recriada
-    var email by rememberSaveable { mutableStateOf("") }
-    var senha by rememberSaveable { mutableStateOf("") }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    /* ESTADOS DOS CAMPOS */
 
-        // Imagem de fundo: ocupa a tela toda, cortando o excesso se necessário
+    var email by rememberSaveable {
+        mutableStateOf("")
+    }
+
+    var senha by rememberSaveable {
+        mutableStateOf("")
+    }
+
+    var tentouEntrar by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+
+    /* VALIDAÇÃO DO E-MAIL */
+
+    val emailValido = email.trim().matches(
+        Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+    )
+
+
+    /* VALIDAÇÃO DA SENHA */
+
+    val senhaValida =
+        senha.length >= 8 &&
+                senha.any { it.isLetter() } &&
+                senha.any { it.isDigit() }
+
+
+    /* IDENTIFICA OS CAMPOS INVÁLIDOS */
+
+    val emailErro =
+        (email.isNotBlank() || tentouEntrar) && !emailValido
+
+    val senhaErro =
+        (senha.isNotBlank() || tentouEntrar) && !senhaValida
+
+
+    /* DIMENSÃO DA TELA */
+
+    val alturaTela = LocalConfiguration.current.screenHeightDp.dp
+
+
+    /* ESTRUTURA PRINCIPAL */
+
+    Box(
+        modifier = Modifier.fillMaxSize()
+    ) {
+
+        /* IMAGEM DE FUNDO */
+
         Image(
-            painter = painterResource(id = R.drawable.background_login),
+            painter = painterResource(
+                id = R.drawable.background_login_screen
+            ),
+
             contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
+
+            contentScale = ContentScale.Crop,
+
+            modifier = Modifier.fillMaxSize()
         )
 
-        // Conteúdo por cima do fundo
+
+        /* CAMADA ESCURA PARA MELHORAR A LEITURA */
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color.Black.copy(alpha = 0.08f),
+                            Color(0xFF101A10).copy(alpha = 0.35f),
+                            Color(0xFF101A10).copy(alpha = 0.90f)
+                        )
+                    )
+                )
+        )
+
+
+        /* LOGO BLOOM */
+
+        Image(
+            painter = painterResource(
+                id = R.drawable.logo_bloom_login_screen
+            ),
+
+            contentDescription = "Logo Bloom",
+
+            contentScale = ContentScale.Fit,
+
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .statusBarsPadding()
+                .padding(
+                    start = 20.dp,
+                    top = 15.dp
+                )
+                .width(380.dp)
+                .height(230.dp)
+                .offset(x = (-100).dp, y = (-50).dp)
+        )
+
+
+        /* =================================================
+           CONTEÚDO PRINCIPAL DA TELA
+
+           - Organiza os elementos verticalmente.
+           - Permite rolagem durante as validações.
+           - Evita sobreposição entre os componentes.
+           - Adapta o conteúdo quando o teclado aparece.
+           ================================================= */
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .safeDrawingPadding()
+                .imePadding()
+                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 28.dp),
+                .padding(
+                    start = 28.dp,
+                    end = 28.dp
+                ),
 
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
 
-            // Logo menor, alinhada à esquerda
-            Image(
-                painter = painterResource(id = R.drawable.logo_login),
-                contentDescription = "Logo do Bloom",
-                modifier = Modifier
-                    .size(280.dp)
-                    .align(Alignment.Start)
-                    .offset(x = (-60).dp, y = (-90).dp)
+
+            /* ESPAÇO RESERVADO PARA A LOGO */
+
+            Spacer(
+                modifier = Modifier.height(
+                    alturaTela * 0.36f
+                )
             )
 
-            // Espaço entre a logo e o título (deixa o urso do fundo aparecer)
-            Spacer(modifier = Modifier.height(110.dp))
 
-            // Título
+            /* TÍTULO E MENSAGEM DE BOAS-VINDAS */
+
             Text(
                 text = "Bem-vindo de volta!",
-                style = MaterialTheme.typography.titleLarge,
-                color = colorResource(R.color.login_title),
-                textAlign = TextAlign.Center
+                color = Color(0xFFFFF4DD),
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.Serif
             )
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
-            // Subtítulo com a folhinha (a imagem da folha é pintada com a cor do subtítulo)
-            Row(verticalAlignment = Alignment.CenterVertically) {
+
+            /* MENSAGEM COM FOLHA */
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
 
                 Text(
                     text = "Que bom ter você aqui no Bloom",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colorResource(R.color.login_subtitle)
+                    color = Color(0xFF91B77A),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = FontFamily.Serif
                 )
 
-                Spacer(modifier = Modifier.size(6.dp))
+                Spacer(modifier = Modifier.width(6.dp))
 
                 Image(
-                    painter = painterResource(id = R.drawable.folha_login),
+                    painter = painterResource(
+                        id = R.drawable.planta_button
+                    ),
+
                     contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    colorFilter = ColorFilter.tint(colorResource(R.color.login_subtitle))
+
+                    modifier = Modifier.size(16.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
 
-            // Campos prontos do objeto Input: cada um já vem montado
-            Input.Email(
-                value = email,
-                onValueChange = { email = it }
+            Spacer(modifier = Modifier.height(26.dp))
+
+
+            /* =============================================
+               CAMPO DE E-MAIL
+               ============================================= */
+
+            InputEmail(
+                valor = email,
+
+                onValorChange = {
+                    email = it
+                },
+
+                isError = emailErro
             )
+
+
+            /* MENSAGEM DE ERRO DO E-MAIL */
+
+            if (emailErro) {
+
+                Text(
+                    text = "Digite um e-mail válido.",
+                    color = Color(0xFFFF7070),
+                    fontSize = 12.sp,
+
+                    modifier = Modifier
+                        .align(Alignment.Start)
+                        .padding(
+                            start = 16.dp,
+                            top = 4.dp
+                        )
+                )
+            }
+
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Input.Senha(
-                value = senha,
-                onValueChange = { senha = it }
+
+            /* =============================================
+               CAMPO DE SENHA
+               ============================================= */
+
+            InputSenha(
+                valor = senha,
+
+                onValorChange = {
+                    senha = it
+                },
+
+                isError = senhaErro
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
 
-            // Link "Esqueceu sua senha?" alinhado à direita e sublinhado.
+            /* MENSAGEM DE ERRO DA SENHA */
+
+            if (senhaErro) {
+
+                Text(
+                    text = "A senha precisa ter 8 caracteres, uma letra e um número.",
+                    color = Color(0xFFFF7070),
+                    fontSize = 12.sp,
+
+                    modifier = Modifier
+                        .align(Alignment.Start)
+                        .padding(
+                            start = 16.dp,
+                            top = 4.dp
+                        )
+                )
+            }
+
+
+            /* ESQUECI MINHA SENHA */
+
             Text(
                 text = "Esqueceu sua senha?",
+
+                color = Color(0xFF91B77A),
+
+                fontSize = 13.sp,
+
+                fontWeight = FontWeight.Bold,
+
+                fontFamily = FontFamily.Serif,
+
+                textDecoration = TextDecoration.Underline,
+
                 modifier = Modifier
                     .align(Alignment.End)
-                    .clickable(onClick = onForgotPasswordClick),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colorResource(R.color.login_link),
-                textDecoration = TextDecoration.Underline
+                    .padding(top = 12.dp)
+                    .clickable {
+                        onEsqueciSenhaClick()
+                    }
+            )
+
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+
+            /* =============================================
+               BOTÃO ENTRAR
+               ============================================= */
+
+            ButtonBloom(
+                texto = "Entrar",
+
+                onClick = {
+
+                    tentouEntrar = true
+
+                    if (emailValido && senhaValida) {
+
+                        onLoginClick(
+                            email.trim(),
+                            senha
+                        )
+                    }
+                },
+
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(58.dp)
+            )
+
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+
+            /* =============================================
+               REDES SOCIAIS
+               ============================================= */
+
+            CirculoRedesSociais(
+                onGoogleClick = onGoogleClick,
+                onFacebookClick = onFacebookClick
             )
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Botão "Entrar": envia o e-mail e a senha digitados
-            BloomButton(
-                texto = "Entrar",
-                onClick = { onLoginClick(email, senha) },
-                modifier = Modifier.fillMaxWidth()
+
+            /* =============================================
+               BOTÃO CRIAR UMA CONTA
+               ============================================= */
+
+            CriarUmaConta(
+                onClick = onCadastroClick,
+
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp)
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
 
-            // Botões redondos do Google e do Facebook, lado a lado
-            Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-                SocialButton(
-                    icone = R.drawable.login_google,
-                    descricao = "Entrar com Google",
-                    onClick = onGoogleClick,
-                )
+            /* ESPAÇO INFERIOR */
 
-                SocialButton(
-                    icone = R.drawable.login_facebook,
-                    descricao = "Entrar com Facebook",
-                    onClick = onFacebookClick
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            CreateAccountButton(
-                texto = "Criar uma conta",
-                onClick = onCreateAccountClick,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 }
 
-@Composable
-private fun SocialButton(
-    @DrawableRes icone: Int,
-    descricao: String,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .size(64.dp)
-            .clip(CircleShape)
-            .background(colorResource(R.color.input_background), CircleShape)
-            .border(1.dp, colorResource(R.color.input_border), CircleShape)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Image(
-            painter = painterResource(id = icone),
-            contentDescription = descricao,
-            modifier = Modifier.size(32.dp)
-        )
-    }
-}
+/* =========================================================
+   BOTÃO CRIAR UMA CONTA
+   - Fundo transparente.
+   - Borda clara.
+   - Texto centralizado.
+   - Seta à direita.
+   ========================================================= */
 
 @Composable
-private fun CreateAccountButton(
-    texto: String,
+fun CriarUmaConta(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val formato = RoundedCornerShape(50)
 
-    Row(
+    val formatoBotao = RoundedCornerShape(50)
+
+    Box(
         modifier = modifier
-            .height(56.dp)
-            .clip(formato)
-            .border(1.dp, colorResource(R.color.button_text), formato)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 24.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .clip(formatoBotao)
+
+
+            /* BORDA DO BOTÃO */
+
+            .border(
+                width = 1.5.dp,
+                color = Color(0xFFD5D4B9),
+                shape = formatoBotao
+            )
+
+
+            /* AÇÃO DO CLIQUE */
+
+            .clickable {
+                onClick()
+            }
     ) {
-        // Espaço do mesmo tamanho da seta, para o texto ficar centralizado
-        Spacer(modifier = Modifier.size(24.dp))
+
+
+        /* TEXTO CENTRALIZADO */
 
         Text(
-            text = texto,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.labelLarge,
-            color = colorResource(R.color.button_text),
-            textAlign = TextAlign.Center
+            text = "Criar uma conta",
+            color = Color(0xFFFFF4DF),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.Serif,
+
+            modifier = Modifier.align(Alignment.Center)
         )
 
+
+        /* SETA À DIREITA */
+
         Image(
-            painter = painterResource(id = R.drawable.button_start_seta),
+            painter = painterResource(
+                id = R.drawable.seta_button
+            ),
+
             contentDescription = null,
-            modifier = Modifier.size(24.dp)
+
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 22.dp)
+                .size(22.dp)
         )
     }
 }

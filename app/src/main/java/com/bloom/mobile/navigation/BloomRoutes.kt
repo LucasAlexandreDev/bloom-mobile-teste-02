@@ -9,9 +9,19 @@ package com.bloom.mobile.navigation
 
 object BloomRoutes {
 
-        // Tela inicial da autenticação
+        // Tela de abertura da aplicação
         const val SPLASH = "splash"
+
+        // Telas de autenticação
         const val START = "start"
         const val LOGIN = "login"
+        const val CADASTRO = "cadastro"
+
+        const val RECUPERAR_SENHA1 = "recuperar_senha1"
+
+        const val RECUPERAR_SENHA2 = "recuperar_senha2"
+
+        const val RECUPERAR_SENHA3 = "recuperar_senha3"
+
 
 }

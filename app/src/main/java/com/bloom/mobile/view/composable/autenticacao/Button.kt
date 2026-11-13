@@ -1,8 +1,9 @@
+
 /*
     Arquivo: Button.kt
     Autor: Lucas Alexandre da Silva
-    Descrição: Botão principal das telas de autenticação
- */
+    Descrição: Componente de botão reutilizável do Bloom.
+*/
 
 package com.bloom.mobile.view.composable.autenticacao
 
@@ -10,68 +11,111 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
 import com.bloom.mobile.R
 
-/**
- * @param texto Texto mostrado no centro do botão (ex.: "Entrar").
- * @param onClick Ação executada ao tocar no botão.
- * @param modifier Quem usa o botão define a largura (ex.: fillMaxWidth()).
- */
+
+/* =========================================================
+   BOTÃO BLOOM
+   - Degradê verde.
+   - Planta à esquerda.
+   - Texto centralizado.
+   - Seta à direita.
+   ========================================================= */
+
 @Composable
-fun BloomButton(
+fun ButtonBloom(
     texto: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Formato com cantos totalmente arredondados.
-    val formato = RoundedCornerShape(50)
 
-    Row(
+    val formatoBotao = RoundedCornerShape(50)
+
+    Box(
         modifier = modifier
-            .height(56.dp)
-            .clip(formato)
-            .background(colorResource(R.color.login_button), formato)
-            .border(1.dp, colorResource(R.color.button_border), formato)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 24.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .clip(formatoBotao)
+
+            /* FUNDO DEGRADÊ */
+
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF91AE62),
+                        Color(0xFF527D43)
+                    )
+                )
+            )
+
+            /* BORDA */
+
+            .border(
+                width = 1.dp,
+                color = Color(0xFFB5CA83),
+                shape = formatoBotao
+            )
+
+            /* CLIQUE */
+
+            .clickable {
+                onClick()
+            }
     ) {
-        // Ícone da folha (decorativo, sem descrição).
+
+        /* PLANTA À ESQUERDA */
+
         Image(
-            painter = painterResource(id = R.drawable.button_start_folha),
+            painter = painterResource(
+                id = R.drawable.button_start_folha
+            ),
+
             contentDescription = null,
-            modifier = Modifier.size(24.dp)
+
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .padding(start = 28.dp)
+                .size(25.dp)
         )
 
-        // Texto no meio: weight(1f) ocupa o espaço livre entre os dois ícones.
+        /* TEXTO CENTRALIZADO */
+
         Text(
             text = texto,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.labelLarge,
-            color = colorResource(R.color.button_text),
-            textAlign = TextAlign.Center
+            color = Color(0xFFFFF5DF),
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.Serif,
+
+            modifier = Modifier.align(Alignment.Center)
         )
 
-        // Ícone da seta.
+        /* SETA À DIREITA */
+
         Image(
-            painter = painterResource(id = R.drawable.button_start_seta),
+            painter = painterResource(
+                id = R.drawable.seta_button
+            ),
+
             contentDescription = null,
-            modifier = Modifier.size(24.dp)
+
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 25.dp)
+                .size(35.dp)
         )
     }
 }

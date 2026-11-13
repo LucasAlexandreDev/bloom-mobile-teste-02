@@ -1,17 +1,40 @@
+
+/*
+    Arquivo: AppNavigation.kt
+    Autor: Lucas Alexandre da Silva
+    Descrição: Controla a navegação entre as telas do Bloom.
+*/
+
 package com.bloom.mobile.navigation
 
+import android.net.Uri
+
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.bloom.mobile.view.screen.LoginScreen
+
 import com.bloom.mobile.view.screen.SplashScreen
-import com.bloom.mobile.view.screen.StartScreen
+
+import com.bloom.mobile.view.screen.autenticacao.StartScreen
+import com.bloom.mobile.view.screen.autenticacao.LoginScreen
+import com.bloom.mobile.view.screen.autenticacao.CadastroScreen
+import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha1
+import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha2
+import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha3
+
 
 @Composable
 fun AppNavigation() {
 
-    // Controla a pilha de telas.
+    /* CONTROLA A PILHA DE TELAS */
+
     val navController = rememberNavController()
 
     NavHost(
@@ -19,54 +42,271 @@ fun AppNavigation() {
         startDestination = BloomRoutes.SPLASH
     ) {
 
-        // Reproduz a animação antes de mostrar a tela inicial.
+
+        /* =================================================
+           TELA DE CADASTRO
+           ================================================= */
+
+        composable(BloomRoutes.CADASTRO) {
+
+            CadastroScreen(
+
+                onCadastroClick = { nome, email, telefone, senha ->
+
+                    // TODO: Conectar com o ViewModel e a API.
+
+                },
+
+                onVoltarClick = {
+
+                    if (!navController.popBackStack()) {
+
+                        navController.navigate(BloomRoutes.LOGIN) {
+
+                            popUpTo(BloomRoutes.CADASTRO) {
+                                inclusive = true
+                            }
+
+                            launchSingleTop = true
+                        }
+                    }
+                },
+
+                onGoogleClick = {
+
+                    // TODO: Cadastro com Google.
+
+                },
+
+                onFacebookClick = {
+
+                    // TODO: Cadastro com Facebook.
+
+                }
+            )
+        }
+
+
+        /* =================================================
+           SPLASH SCREEN
+           ================================================= */
+
         composable(BloomRoutes.SPLASH) {
 
             SplashScreen(
+
                 onAnimationFinished = {
 
                     navController.navigate(BloomRoutes.START) {
 
-                        // Remove a Splash da pilha de navegação.
                         popUpTo(BloomRoutes.SPLASH) {
                             inclusive = true
                         }
 
-                        // Evita duplicar a tela inicial.
                         launchSingleTop = true
                     }
                 }
             )
         }
 
-        // Tela inicial.
+
+        /* =================================================
+           TELA INICIAL
+           ================================================= */
+
         composable(BloomRoutes.START) {
 
             StartScreen(
+
                 onStartClick = {
+
                     navController.navigate(BloomRoutes.LOGIN)
                 }
             )
         }
 
-        // Tela de login.
+
+        /* =================================================
+           TELA DE LOGIN
+           ================================================= */
+
         composable(BloomRoutes.LOGIN) {
 
             LoginScreen(
-                onLoginClick = { _, _ ->
-                    // TODO: autenticação.
+
+                onLoginClick = { email, senha ->
+
+                    // TODO: Autenticação.
+
                 },
-                onForgotPasswordClick = {
-                    // TODO: recuperação de senha.
+
+                onEsqueciSenhaClick = {
+
+                    navController.navigate(
+                        BloomRoutes.RECUPERAR_SENHA1
+                    )
                 },
+
                 onGoogleClick = {
-                    // TODO: login com Google.
+
+                    // TODO: Login com Google.
+
                 },
+
                 onFacebookClick = {
-                    // TODO: login com Facebook.
+
+                    // TODO: Login com Facebook.
+
                 },
-                onCreateAccountClick = {
-                    // TODO: cadastro.
+
+                onCadastroClick = {
+
+                    navController.navigate(BloomRoutes.CADASTRO)
+                }
+            )
+        }
+
+
+        /* =================================================
+           RECUPERAÇÃO DE SENHA - ETAPA 1
+           ================================================= */
+
+        composable(BloomRoutes.RECUPERAR_SENHA1) {
+
+            RecuperarSenha1(
+
+                onEnviarClick = { email ->
+
+                    navController.navigate(
+                        "${BloomRoutes.RECUPERAR_SENHA2}/${Uri.encode(email)}"
+                    )
+                },
+
+                onVoltarClick = {
+
+                    navController.popBackStack()
+                }
+            )
+        }
+
+
+        /* =================================================
+           RECUPERAÇÃO DE SENHA - ETAPA 2
+           ================================================= */
+
+        composable(
+            route = "${BloomRoutes.RECUPERAR_SENHA2}/{email}",
+
+            arguments = listOf(
+                navArgument("email") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+
+            /* RECUPERA O E-MAIL DA NAVEGAÇÃO */
+
+            val email = backStackEntry.arguments
+                ?.getString("email")
+                .orEmpty()
+
+
+            /* OBSERVA O RETORNO DA TERCEIRA ETAPA */
+
+            val voltando by backStackEntry.savedStateHandle
+                .getStateFlow("voltando_recuperacao", false)
+                .collectAsState()
+
+
+            RecuperarSenha2(
+
+                email = email,
+
+                onVerificarClick = { emailDigitado, codigo ->
+
+                    /* GUARDA OS DADOS PARA A TERCEIRA ETAPA */
+
+                    navController.currentBackStackEntry
+                        ?.savedStateHandle
+                        ?.apply {
+
+                            set("recuperacao_email", emailDigitado)
+
+                            set("recuperacao_codigo", codigo)
+
+                            set("voltando_recuperacao", false)
+                        }
+
+
+                    /* AVANÇA PARA A TERCEIRA ETAPA */
+
+                    navController.navigate(
+                        BloomRoutes.RECUPERAR_SENHA3
+                    )
+                },
+
+                onVoltarClick = {
+
+                    navController.popBackStack()
+                },
+
+                voltando = voltando
+            )
+        }
+
+
+        /* =================================================
+           RECUPERAÇÃO DE SENHA - ETAPA 3
+           ================================================= */
+
+        composable(BloomRoutes.RECUPERAR_SENHA3) {
+
+            /* RECUPERA OS DADOS DA SEGUNDA ETAPA */
+
+            val dadosEtapaAnterior =
+                navController.previousBackStackEntry
+                    ?.savedStateHandle
+
+            val email = dadosEtapaAnterior
+                ?.get<String>("recuperacao_email")
+                .orEmpty()
+
+            val codigo = dadosEtapaAnterior
+                ?.get<String>("recuperacao_codigo")
+                .orEmpty()
+
+
+            RecuperarSenha3(
+
+                email = email,
+
+                codigo = codigo,
+
+                onConfirmarClick = { email, codigo, novaSenha ->
+
+                    // TODO:
+                    // Enviar e-mail, código e nova senha
+                    // para a API de autenticação.
+                    //
+
+                    navController.navigate(
+                        BloomRoutes.LOGIN
+                    )
+
+                },
+
+                onVoltarClick = {
+
+                    /* PREPARA A ANIMAÇÃO INVERSA */
+
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set("voltando_recuperacao", true)
+
+
+                    /* RETORNA PARA A SEGUNDA ETAPA */
+
+                    navController.popBackStack()
                 }
             )
         }

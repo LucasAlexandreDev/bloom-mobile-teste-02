@@ -74,7 +74,6 @@ fun SplashScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(colorResource(R.color.splash_background))
     ) {
 
         // Reprodução do vídeo com o poster sobreposto
