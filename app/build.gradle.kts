@@ -61,6 +61,8 @@ dependencies {
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.media3.exoplayer)
 
+    implementation("androidx.compose.material:material-icons-extended")
+
     // Testes.
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

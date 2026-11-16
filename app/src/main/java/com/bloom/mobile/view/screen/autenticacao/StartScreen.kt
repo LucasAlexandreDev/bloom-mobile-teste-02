@@ -31,6 +31,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathMeasure
 import android.graphics.Typeface
+import com.bloom.mobile.view.composable.organizar.MoodCarouselSelector
 import android.graphics.Color as AndroidColor
 
 import kotlinx.coroutines.delay

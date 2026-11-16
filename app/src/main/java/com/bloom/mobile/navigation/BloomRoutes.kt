@@ -23,5 +23,8 @@ object BloomRoutes {
 
         const val RECUPERAR_SENHA3 = "recuperar_senha3"
 
+        const val TESTE = "teste"
+
+        const val DIARIO = "diario"
 
 }
