@@ -27,4 +27,6 @@ object BloomRoutes {
 
         const val DIARIO = "diario"
 
+        const val HOME = "home"
+
 }

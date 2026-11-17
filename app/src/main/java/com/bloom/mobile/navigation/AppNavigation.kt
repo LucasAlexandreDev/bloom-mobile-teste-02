@@ -18,6 +18,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.bloom.mobile.R
+import com.bloom.mobile.view.composable.TesteScreen
 import com.bloom.mobile.view.screen.SplashScreen
 import com.bloom.mobile.view.screen.autenticacao.StartScreen
 import com.bloom.mobile.view.screen.autenticacao.LoginScreen
@@ -27,6 +28,7 @@ import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha2
 import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha3
 import com.bloom.mobile.view.screen.diario.DiaryBookScreen
 import com.bloom.mobile.view.screen.diario.DiaryEntry
+import com.bloom.mobile.view.screen.home.HomeScreen
 
 
 @Composable
@@ -38,7 +40,7 @@ fun AppNavigation() {
 
     NavHost(
         navController = navController,
-        startDestination = BloomRoutes.DIARIO
+        startDestination = BloomRoutes.HOME
     ) {
 
 //        composable(BloomRoutes.TESTE) {
@@ -145,6 +147,16 @@ fun AppNavigation() {
 
                 }
             )
+        }
+
+        composable(BloomRoutes.TESTE) {
+
+            TesteScreen()
+        }
+
+        composable(BloomRoutes.HOME) {
+
+            HomeScreen()
         }
 
 

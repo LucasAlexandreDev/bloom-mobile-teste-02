@@ -1,373 +1,128 @@
+package com.bloom.mobile.view.composable
 
-package com.bloom.mobile.view.composable.home
-
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Support
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bloom.mobile.R
-
-
-// -----------------------------------------------------
-// HEADER GLOBAL
-// Componente compartilhado entre todas as telas
-// -----------------------------------------------------
+import com.bloom.mobile.view.composable.glass.LiquidGlassSurface
 
 @Composable
-fun HeaderGlobal(
+fun Header(
     modifier: Modifier = Modifier,
-    altura: Dp = 144.dp,
-    onPerfilClick: () -> Unit = {},
-    onAcessoRapidoClick: () -> Unit = {},
+    @DrawableRes avatarResId: Int = R.drawable.perfil,
+    onProfileClick: () -> Unit = {},
+    onQuickAccessClick: () -> Unit = {},
     onSosClick: () -> Unit = {}
-
 ) {
-
-    BoxWithConstraints(
-
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(altura)
-
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-
-        // ---------------------------------------------
-        // DIMENSÕES RESPONSIVAS
-        // ---------------------------------------------
-
-        val tamanhoPerfil = (maxWidth * 0.22f)
-            .coerceIn(60.dp, 94.dp)
-
-        val tamanhoAcessoRapido = (maxWidth * 0.19f)
-            .coerceIn(58.dp, 88.dp)
-
-        val larguraSos = (maxWidth * 0.33f)
-            .coerceIn(124.dp, 210.dp)
-
-        val alturaSos = (altura * 0.58f)
-            .coerceIn(64.dp, 86.dp)
-
-
-        // ---------------------------------------------
-        // BACKGROUND
-        // ---------------------------------------------
-
-        Image(
-
-            painter = painterResource(
-                id = R.drawable.background_start_screen
-            ),
-
-            contentDescription = null,
-
-            contentScale = ContentScale.Crop,
-
-            modifier = Modifier
-                .fillMaxSize()
-                .blur(10.dp)
-
-        )
-
-
-        // Sobreposição de cores
+        // 1. Imagem de Perfil (Esquerda)
         Box(
-
             modifier = Modifier
-                .fillMaxSize()
-                .background(
-
-                    Brush.horizontalGradient(
-
-                        colors = listOf(
-                            Color(0x55313E16),
-                            Color(0x22B98A40),
-                            Color(0x44F2A35E)
-                        )
-
-                    )
-
-                )
-
-        )
-
-
-        // ---------------------------------------------
-        // CONTEÚDO DA HEADER
-        // ---------------------------------------------
-
-        Box(
-
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 12.dp)
-
-        ) {
-
-            // PERFIL
-            ImagemPerfil(
-
-                tamanho = tamanhoPerfil,
-
-                modifier = Modifier
-                    .align(Alignment.CenterStart),
-
-                onClick = onPerfilClick
-
-            )
-
-
-            // ACESSO RÁPIDO
-            ImagemAcessoRapido(
-
-                tamanho = tamanhoAcessoRapido,
-
-                modifier = Modifier
-                    .align(Alignment.Center),
-
-                onClick = onAcessoRapidoClick
-
-            )
-
-
-            // SOS
-            ImagemSos(
-
-                largura = larguraSos,
-
-                altura = alturaSos,
-
-                modifier = Modifier
-                    .align(Alignment.CenterEnd),
-
-                onClick = onSosClick
-
-            )
-
-        }
-
-    }
-
-}
-
-
-// -----------------------------------------------------
-// COMPONENTE: IMAGEM DE PERFIL
-// -----------------------------------------------------
-
-@Composable
-private fun ImagemPerfil(
-
-    tamanho: Dp,
-
-    modifier: Modifier = Modifier,
-
-    onClick: () -> Unit
-
-) {
-
-    Box(
-
-        modifier = modifier
-            .size(tamanho)
-            .clip(CircleShape)
-            .background(Color(0xFFD6CBB0))
-            .border(
-                width = 3.dp,
-                color = Color(0xFFD6CBB0),
-                shape = CircleShape
-            )
-            .clickable(
-                role = Role.Button,
-                onClick = onClick
-            )
-            .padding(5.dp)
-
-    ) {
-
-        Image(
-
-            painter = painterResource(
-                id = R.drawable.perfil
-            ),
-
-            contentDescription = "Perfil do usuário",
-
-            contentScale = ContentScale.Crop,
-
-            modifier = Modifier
-                .fillMaxSize()
+                .size(44.dp)
                 .clip(CircleShape)
-
-        )
-
-    }
-
-}
-
-
-// -----------------------------------------------------
-// COMPONENTE: ACESSO RÁPIDO
-// -----------------------------------------------------
-
-@Composable
-private fun ImagemAcessoRapido(
-
-    tamanho: Dp,
-
-    modifier: Modifier = Modifier,
-
-    onClick: () -> Unit
-
-) {
-
-    Box(
-
-        modifier = modifier
-            .size(tamanho)
-            .clip(CircleShape)
-            .background(Color(0xD9F3E7D0))
-            .border(
-                width = 2.dp,
-                color = Color(0x66FFFFFF),
-                shape = CircleShape
-            )
-            .clickable(
-                role = Role.Button,
-                onClick = onClick
-            ),
-
-        contentAlignment = Alignment.Center
-
-    ) {
-
-        Image(
-
-            painter = painterResource(
-                id = R.drawable.acesso_rapido
-            ),
-
-            contentDescription = "Acesso rápido",
-
-            contentScale = ContentScale.Fit,
-
-            modifier = Modifier
-                .fillMaxSize(0.55f)
-
-        )
-
-    }
-
-}
-
-
-// -----------------------------------------------------
-// COMPONENTE: SOS
-// -----------------------------------------------------
-
-@Composable
-private fun ImagemSos(
-
-    largura: Dp,
-
-    altura: Dp,
-
-    modifier: Modifier = Modifier,
-
-    onClick: () -> Unit
-
-) {
-
-    Box(
-
-        modifier = modifier
-            .width(largura)
-            .height(altura)
-            .clip(CircleShape)
-            .background(Color(0xFFF36F72))
-            .border(
-                width = 4.dp,
-                color = Color(0xFFE99A85),
-                shape = CircleShape
-            )
-            .clickable(
-                role = Role.Button,
-                onClick = onClick
-            )
-            .padding(horizontal = 10.dp),
-
-        contentAlignment = Alignment.Center
-
-    ) {
-
-        Row(
-
-            modifier = Modifier
-                .fillMaxWidth(),
-
-            verticalAlignment = Alignment.CenterVertically,
-
-            horizontalArrangement = Arrangement.Center
-
+                .border(1.5.dp, Color(0xCCFFFFFF), CircleShape)
+                .clickable(onClick = onProfileClick)
         ) {
-
-            // Imagem do ícone SOS
             Image(
-
-                painter = painterResource(
-                    id = R.drawable.sos
-                ),
-
-                contentDescription = "Ícone de emergência",
-
-                contentScale = ContentScale.Fit,
-
-                modifier = Modifier
-                    .size(altura * 0.53f)
-
+                painter = painterResource(id = avatarResId),
+                contentDescription = "Foto de perfil",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.size(44.dp)
             )
-
-
-            Spacer(
-                modifier = Modifier.width(6.dp)
-            )
-
-
-            // Texto SOS
-            Text(
-
-                text = "SOS",
-
-                fontSize = (altura.value * 0.32f).sp,
-
-                fontWeight = FontWeight.Bold,
-
-                color = Color(0xFFFFF5E7),
-
-                letterSpacing = 0.3.sp,
-
-                maxLines = 1
-
-            )
-
         }
 
-    }
+        // 2. Botão Central de Acesso Rápido (Liquid Glass Circular)
+        LiquidGlassSurface(
+            modifier = Modifier.size(46.dp),
+            cornerRadius = 23.dp,
+            refractionHeight = 12.dp,
+            refractionAmount = 10.dp,
+            glassOpacity = 0.85f,
+            onClick = onQuickAccessClick
+        ) {
+            Box(
+                modifier = Modifier.size(46.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.GridView,
+                    contentDescription = "Acesso rápido",
+                    tint = Color(0xFF233022),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
 
+        // 3. Botão SOS (Direita)
+        Box(
+            modifier = Modifier
+                .height(40.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(
+                            Color(0xFFE86A6A),
+                            Color(0xFFD95353)
+                        )
+                    )
+                )
+                .border(1.dp, Color(0x66FFFFFF), RoundedCornerShape(20.dp))
+                .clickable(onClick = onSosClick)
+                .padding(horizontal = 14.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Rounded.Support,
+                    contentDescription = "SOS",
+                    tint = Color.White,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "SOS",
+                    color = Color.White,
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp
+                )
+            }
+        }
+    }
 }
