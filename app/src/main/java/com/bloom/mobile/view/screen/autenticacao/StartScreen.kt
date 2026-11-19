@@ -26,12 +26,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
-
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathMeasure
 import android.graphics.Typeface
-import com.bloom.mobile.view.composable.organizar.MoodCarouselSelector
 import android.graphics.Color as AndroidColor
 
 import kotlinx.coroutines.delay

@@ -11,14 +11,12 @@ import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.bloom.mobile.R
-import com.bloom.mobile.view.composable.TesteScreen
+import com.bloom.mobile.view.screen.HomeScreen
 import com.bloom.mobile.view.screen.SplashScreen
 import com.bloom.mobile.view.screen.autenticacao.StartScreen
 import com.bloom.mobile.view.screen.autenticacao.LoginScreen
@@ -26,9 +24,6 @@ import com.bloom.mobile.view.screen.autenticacao.CadastroScreen
 import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha1
 import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha2
 import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha3
-import com.bloom.mobile.view.screen.diario.DiaryBookScreen
-import com.bloom.mobile.view.screen.diario.DiaryEntry
-import com.bloom.mobile.view.screen.home.HomeScreen
 
 
 @Composable
@@ -42,68 +37,6 @@ fun AppNavigation() {
         navController = navController,
         startDestination = BloomRoutes.HOME
     ) {
-
-//        composable(BloomRoutes.TESTE) {
-//            Box(
-//                modifier = Modifier
-//                    .fillMaxSize()
-//                    .background(Color(0xFF7D8C6E)), // Fundo neutro para testar o contraste
-//                contentAlignment = Alignment.Center
-//            ) {
-//                MoodCarouselSelector(
-//                    onMoodSelected = { mood ->
-//                        Log.d("MoodTeste", "Humor selecionado: ${mood.label}")
-//                    }
-//                )
-//            }
-//        }
-
-        composable(BloomRoutes.DIARIO) {
-
-            // Lista fictícia de páginas para testar o deslize, o giro 3D e o giroscópio
-            val paginasExemplo = remember {
-                listOf(
-                    DiaryEntry(
-                        id = "1",
-                        date = "06/07/2026",
-                        dayOfWeek = "Segunda-feira",
-                        moodBadgeRes = R.drawable.muito_bem,
-                        institutionBadgeRes = null,
-                        text = "Vi meu amigo Manoel hoje, amo esse cara! já fazia muito tempo que não nos falavamos oque mais me supreendeu foi o fato dele ter me...",
-                        photoRes = R.drawable.background_start_screen,
-                        audioCurrentTime = "1:30",
-                        audioTotalTime = "3:00",
-                        audioProgress = 0.5f
-                    ),
-                    DiaryEntry(
-                        id = "2",
-                        date = "07/07/2026",
-                        dayOfWeek = "Terça-feira",
-                        moodBadgeRes = R.drawable.bem,
-                        institutionBadgeRes = null,
-                        text = "Hoje consegui avançar bastante no desenvolvimento do aplicativo e organizar todas as minhas tarefas da semana.",
-                        photoRes = null,
-                        audioCurrentTime = "0:45",
-                        audioTotalTime = "2:10",
-                        audioProgress = 0.35f
-                    ),
-                    DiaryEntry(
-                        id = "3",
-                        date = "08/07/2026",
-                        dayOfWeek = "Quarta-feira",
-                        moodBadgeRes = R.drawable.normal,
-                        institutionBadgeRes = null,
-                        text = "Dia tranquilo de estudos. Tirei um tempo para descansar a mente e ouvir música no fim da tarde.",
-                        photoRes = null,
-                        audioCurrentTime = "2:00",
-                        audioTotalTime = "2:00",
-                        audioProgress = 1.0f
-                    )
-                )
-            }
-
-            DiaryBookScreen(entries = paginasExemplo)
-        }
 
 
         /* =================================================
@@ -149,10 +82,6 @@ fun AppNavigation() {
             )
         }
 
-        composable(BloomRoutes.TESTE) {
-
-            TesteScreen()
-        }
 
         composable(BloomRoutes.HOME) {
 
