@@ -16,7 +16,6 @@ import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.bloom.mobile.view.screen.HomeScreen
 import com.bloom.mobile.view.screen.SplashScreen
 import com.bloom.mobile.view.screen.autenticacao.StartScreen
 import com.bloom.mobile.view.screen.autenticacao.LoginScreen
@@ -24,6 +23,8 @@ import com.bloom.mobile.view.screen.autenticacao.CadastroScreen
 import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha1
 import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha2
 import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha3
+import com.bloom.mobile.view.screen.home.HomeScreen2
+import com.bloom.mobile.view.screen.organizacao.HomeScreen
 
 
 @Composable
@@ -85,7 +86,7 @@ fun AppNavigation() {
 
         composable(BloomRoutes.HOME) {
 
-            HomeScreen()
+            HomeScreen2()
         }
 
 

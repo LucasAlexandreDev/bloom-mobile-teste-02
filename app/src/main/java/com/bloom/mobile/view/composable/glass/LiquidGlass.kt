@@ -7,7 +7,6 @@ import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
-import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import androidx.annotation.DrawableRes
@@ -48,6 +47,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -64,19 +65,15 @@ import android.graphics.Path as AndroidPath
 import android.graphics.Rect as AndroidRect
 
 // ============================================================================
-// PROVEDOR GLOBAL DO BACKDROP (EVITA DUPLICIDADE ENTRE TELAS E COMPONENTES)
+// PROVEDOR GLOBAL DO BACKDROP
 // ============================================================================
 
 val LocalLiquidBackdrop = compositionLocalOf<LiquidBackdropEngine?> { null }
 
-/**
- * Envolva sua tela base (onde fica a imagem de fundo startscreen) com este componente.
- * Ele processa o blur uma única vez e compartilha com todos os LiquidGlassSurface filhos.
- */
 @Composable
 fun ProvideLiquidBackdrop(
     @DrawableRes backdropResId: Int,
-    blurRadius: Float = 7.5f,
+    blurRadius: Float = 18f,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
@@ -88,6 +85,12 @@ fun ProvideLiquidBackdrop(
 
     val engine = remember(screenW, screenH, backdropResId, blurRadius) {
         val bmp = BitmapFactory.decodeResource(context.resources, backdropResId)
+            ?: ContextCompat.getDrawable(context, backdropResId)?.toBitmap(
+                width = (screenW / 2).coerceAtLeast(1),
+                height = (screenH / 2).coerceAtLeast(1),
+                config = Bitmap.Config.ARGB_8888
+            )
+
         if (bmp != null) {
             LiquidBackdropEngine(
                 screenWidth = screenW,
@@ -105,25 +108,25 @@ fun ProvideLiquidBackdrop(
 }
 
 // ============================================================================
-// COMPONENTE LIQUID GLASS (COM SUPORTE A TINTCOLOR E BACKDROP GLOBAL)
+// COMPONENTE LIQUID GLASS (RELEVO 3D + BISEL DE LUZ + SOMBRA INTERNA)
 // ============================================================================
 
 @Composable
 fun LiquidGlassSurface(
     modifier: Modifier = Modifier,
     @DrawableRes overrideBackdropResId: Int? = null,
-    tintColor: Color = Color.White,
-    cornerRadius: Dp = 20.dp,
-    refractionHeight: Dp = 22.dp,
-    refractionAmount: Dp = 22.dp,
+    tintColor: Color = Color(0xFFF4F1EA),
+    cornerRadius: Dp = 26.dp,
+    refractionHeight: Dp = 24.dp,
+    refractionAmount: Dp = 24.dp,
     isInteractive: Boolean = true,
     onClick: (() -> Unit)? = null,
     positionOverride: Offset? = null,
     showRim: Boolean = true,
     showShadow: Boolean = true,
-    glassOpacity: Float = 0.72f,
-    centerFill: Float = 0f,
-    edgeFill: Float = 0.12f,
+    glassOpacity: Float = 1.0f,
+    centerFill: Float = 0.45f,
+    edgeFill: Float = 0.55f,
     content: @Composable BoxScope.() -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -137,8 +140,14 @@ fun LiquidGlassSurface(
         val screenW = with(density) { configuration.screenWidthDp.dp.roundToPx().coerceAtLeast(1) }
         val screenH = with(density) { configuration.screenHeightDp.dp.roundToPx().coerceAtLeast(1) }
         remember(screenW, screenH, overrideBackdropResId) {
-            BitmapFactory.decodeResource(context.resources, overrideBackdropResId)?.let { bmp ->
-                LiquidBackdropEngine(screenW, screenH, density.density, bmp, bodyBlurDp = 7.5f)
+            val bmp = BitmapFactory.decodeResource(context.resources, overrideBackdropResId)
+                ?: ContextCompat.getDrawable(context, overrideBackdropResId)?.toBitmap(
+                    width = (screenW / 2).coerceAtLeast(1),
+                    height = (screenH / 2).coerceAtLeast(1),
+                    config = Bitmap.Config.ARGB_8888
+                )
+            bmp?.let {
+                LiquidBackdropEngine(screenW, screenH, density.density, it, bodyBlurDp = 18f)
             }
         }
     } else {
@@ -311,7 +320,7 @@ fun LiquidGlassSurface(
                     drawRect(
                         brush = Brush.radialGradient(
                             colors = listOf(
-                                tintColor.copy(alpha = 0.22f * pressProgress.value),
+                                Color.White.copy(alpha = 0.22f * pressProgress.value),
                                 Color.Transparent
                             ),
                             center = lastTouchLocal,
@@ -340,7 +349,7 @@ class LiquidBackdropEngine(
     val screenHeight: Int,
     val density: Float,
     sourcePhoto: Bitmap,
-    bodyBlurDp: Float = 7.5f
+    bodyBlurDp: Float = 18f
 ) {
     val scaleFactor = 3
 
@@ -362,14 +371,14 @@ class LiquidBackdropEngine(
         fullBmp.recycle()
         smallBmp.recycle()
 
-        applyVibrancyInPlace(sharpVibrantPixels, saturation = 1.45f, brightness = 1.02f)
+        applyVibrancyInPlace(sharpVibrantPixels, saturation = 1.40f, brightness = 1.02f)
 
         System.arraycopy(sharpVibrantPixels, 0, blurredVibrantPixels, 0, sharpVibrantPixels.size)
 
         val edgeBlurRadius = ((1.5f * density) / scaleFactor).roundToInt().coerceAtLeast(1)
         gaussianBlur3Pass(sharpVibrantPixels, bufW, bufH, edgeBlurRadius)
 
-        val bodyBlurRadius = ((bodyBlurDp * density) / scaleFactor).roundToInt().coerceAtLeast(2)
+        val bodyBlurRadius = ((bodyBlurDp * density) / scaleFactor).roundToInt().coerceAtLeast(3)
         gaussianBlur3Pass(blurredVibrantPixels, bufW, bufH, bodyBlurRadius)
     }
 
@@ -396,7 +405,7 @@ class LiquidBackdropEngine(
 }
 
 // ============================================================================
-// GERADOR ÓPTICO E VISUAL DO VIDRO
+// GERADOR DE RELEVO 3D E REFRAÇÃO (IGUAL À MÁSCARA DO FIGMA)
 // ============================================================================
 
 private class GlassCardAssets(
@@ -534,22 +543,25 @@ private class GlassCardAssets(
                             val nx = gx / len
                             val ny = gy / len
                             val u = (1f - (distFromBorder / refHeightScaled)).coerceIn(0f, 1f)
-                            val lensCurve = u * u * (2.05f - 1.05f * u)
+                            val lensCurve = u * u * (2.25f - 1.25f * u)
                             val disp = -refAmountScaled * lensCurve
 
-                            offsetX_R[i] = nx * disp * 1.04f
-                            offsetY_R[i] = ny * disp * 1.04f
+                            offsetX_R[i] = nx * disp * 1.06f
+                            offsetY_R[i] = ny * disp * 1.06f
 
                             offsetX_G[i] = nx * disp * 1.00f
                             offsetY_G[i] = ny * disp * 1.00f
 
-                            offsetX_B[i] = nx * disp * 0.96f
-                            offsetY_B[i] = ny * disp * 0.96f
+                            offsetX_B[i] = nx * disp * 0.94f
+                            offsetY_B[i] = ny * disp * 0.94f
 
                             if (showRim) {
-                                rimEdgeFactor[i] = (u * u * 115f).toInt().coerceIn(0, 115)
+                                rimEdgeFactor[i] = (u * u * 165f).toInt().coerceIn(0, 165)
                                 val ring = sin(u * Math.PI.toFloat())
-                                causticBoost[i] = (ring * ring * 7f).toInt()
+                                causticBoost[i] = (ring * ring * 14f).toInt()
+                            } else {
+                                rimEdgeFactor[i] = 0
+                                causticBoost[i] = 0
                             }
                         }
                     }
@@ -563,7 +575,7 @@ private class GlassCardAssets(
                 cornerRadiusPx = cornerRadiusPx,
                 density = density,
                 tintColorArgb = tintColorArgb,
-                drawVectorRim = showRim && !hasRefraction,
+                showRim = showRim,
                 glassOpacity = glassOpacity,
                 centerFill = centerFill,
                 edgeFill = edgeFill
@@ -603,7 +615,7 @@ private class GlassCardAssets(
             val canvas = AndroidCanvas(shadowBmp)
             val paint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG)
 
-            val spread1 = -6f * density / scale
+            val spread1 = -4f * density / scale
             val offY1 = 12f * density / scale
             val rect1 = RectF(
                 (padPx / scale) - spread1,
@@ -611,31 +623,31 @@ private class GlassCardAssets(
                 ((padPx + cardW) / scale) + spread1,
                 ((padPx + cardH) / scale) + spread1 + offY1
             )
-            paint.color = 0x220F2012
+            paint.color = 0x380A140D
             val r1 = (cornerRadiusPx / scale + spread1).coerceAtLeast(0f)
             canvas.drawRoundRect(rect1, r1, r1, paint)
 
             val pixels1 = IntArray(sw * sh)
             shadowBmp.getPixels(pixels1, 0, sw, 0, 0, sw, sh)
-            gaussianBlur3Pass(pixels1, sw, sh, ((12f * density) / scale).roundToInt().coerceAtLeast(2))
+            gaussianBlur3Pass(pixels1, sw, sh, ((14f * density) / scale).roundToInt().coerceAtLeast(2))
 
             shadowBmp.eraseColor(0)
 
-            val spread2 = -2f * density / scale
-            val offY2 = 3f * density / scale
+            val spread2 = -1.5f * density / scale
+            val offY2 = 4f * density / scale
             val rect2 = RectF(
                 (padPx / scale) - spread2,
                 (padPx / scale) - spread2 + offY2,
                 ((padPx + cardW) / scale) + spread2,
                 ((padPx + cardH) / scale) + spread2 + offY2
             )
-            paint.color = 0x10000000
+            paint.color = 0x1E000000
             val r2 = (cornerRadiusPx / scale + spread2).coerceAtLeast(0f)
             canvas.drawRoundRect(rect2, r2, r2, paint)
 
             val pixels2 = IntArray(sw * sh)
             shadowBmp.getPixels(pixels2, 0, sw, 0, 0, sw, sh)
-            gaussianBlur3Pass(pixels2, sw, sh, ((4f * density) / scale).roundToInt().coerceAtLeast(1))
+            gaussianBlur3Pass(pixels2, sw, sh, ((4.5f * density) / scale).roundToInt().coerceAtLeast(1))
 
             val finalSmallBmp = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888)
             finalSmallBmp.setPixels(pixels1, 0, sw, 0, 0, sw, sh)
@@ -667,7 +679,7 @@ private class GlassCardAssets(
             cornerRadiusPx: Float,
             density: Float,
             tintColorArgb: Int,
-            drawVectorRim: Boolean,
+            showRim: Boolean,
             glassOpacity: Float,
             centerFill: Float,
             edgeFill: Float
@@ -678,91 +690,82 @@ private class GlassCardAssets(
             val h = cardH.toFloat()
             val innerR = cornerRadiusPx
 
-            val paddingBoxPath = AndroidPath().apply {
+            val clipPath = AndroidPath().apply {
                 addRoundRect(RectF(0f, 0f, w, h), innerR, innerR, AndroidPath.Direction.CW)
             }
 
             canvas.save()
-            canvas.clipPath(paddingBoxPath)
+            canvas.clipPath(clipPath)
 
-            val paint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG)
             val baseRgb = tintColorArgb and 0x00FFFFFF
 
-            fun applyTint(alphaHex: Int): Int {
-                val alpha = (((alphaHex ushr 24) * glassOpacity).toInt()).coerceIn(0, 255)
-                return baseRgb or (alpha shl 24)
+            // 1. Preenchimento base fosco uniforme (corpo do vidro igual ao centro do Rectangle 71)
+            val bodyAlpha = (((0x58 + (centerFill * 90f)) * glassOpacity).toInt()).coerceIn(65, 225)
+            canvas.drawColor((bodyAlpha shl 24) or baseRgb)
+
+            // 2. Sombra interna de profundidade (faixa escura suave logo após a borda clara,
+            //    responsável pela sensação de volume/almofada 3D da imagem)
+            val innerShadowBlur = 11f * density
+            val innerShadowPaint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+                style = AndroidPaint.Style.STROKE
+                strokeWidth = 14f * density
+                shader = LinearGradient(
+                    0f, 0f, 0f, h,
+                    intArrayOf(
+                        0x34000000, // Sombra mais marcante logo abaixo do brilho superior
+                        0x1E000000, // Laterais suaves
+                        0x28000000  // Base interna
+                    ),
+                    floatArrayOf(0f, 0.5f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                maskFilter = BlurMaskFilter(innerShadowBlur, BlurMaskFilter.Blur.NORMAL)
             }
-
-            if (edgeFill > 0f) {
-                val ringW = 8f * density
-                val ringPaint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
-                    style = AndroidPaint.Style.STROKE
-                    strokeWidth = ringW * 2f
-                    color = ((255 * edgeFill).toInt().coerceIn(0, 255) shl 24) or baseRgb
-                    maskFilter = BlurMaskFilter(ringW * 0.6f, BlurMaskFilter.Blur.NORMAL)
-                }
-                canvas.drawRoundRect(RectF(0f, 0f, w, h), innerR, innerR, ringPaint)
-            }
-
-            // Camada de base com tonalidade dinâmica (tintColor)
-            paint.shader = LinearGradient(
-                0f, 0f, w, h,
-                intArrayOf(
-                    applyTint(0x38000000),
-                    applyTint(0x28000000),
-                    applyTint(0x38000000)
-                ),
-                floatArrayOf(0f, 0.5f, 1f),
-                Shader.TileMode.CLAMP
-            )
-            canvas.drawRect(0f, 0f, w, h, paint)
-
-            // Reflexo especular radial superior com a tonalidade dinâmica
-            val cx = w * 0.30f
-            val cy = 0f
-            val rx = (w * 1.30f).coerceAtLeast(1f)
-            val ry = (h * 0.85f).coerceAtLeast(1f)
-
-            val radialShader = RadialGradient(
-                cx, cy, rx,
-                intArrayOf(
-                    applyTint(0x55000000),
-                    applyTint(0x28000000),
-                    applyTint(0x50000000)
-                ),
-                floatArrayOf(0f, 0.5f, 1f),
-                Shader.TileMode.CLAMP
+            val insetShadow = 3.5f * density
+            canvas.drawRoundRect(
+                RectF(insetShadow, insetShadow, w - insetShadow, h - insetShadow),
+                (innerR - insetShadow).coerceAtLeast(0f),
+                (innerR - insetShadow).coerceAtLeast(0f),
+                innerShadowPaint
             )
 
-            val ellipseMatrix = Matrix().apply { setScale(1f, ry / rx, cx, cy) }
-            radialShader.setLocalMatrix(ellipseMatrix)
+            // 3. Bisel luminoso interno difuso (halo claro grosso na borda superior e contornos)
+            val bevelWidth = 6.5f * density
+            val topLightAlpha = (255 * (0.58f * glassOpacity + edgeFill * 0.35f)).toInt().coerceIn(0, 245)
+            val sideLightAlpha = (topLightAlpha * 0.52f).toInt().coerceIn(0, 220)
+            val bottomLightAlpha = (topLightAlpha * 0.42f).toInt().coerceIn(0, 200)
 
-            paint.shader = radialShader
-            canvas.drawRect(0f, 0f, w, h, paint)
-            paint.shader = null
-
-            if (centerFill > 0f) {
-                val inset = min(w, h) * 0.22f
-                val fillPaint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
-                    color = ((255 * centerFill).toInt().coerceIn(0, 255) shl 24) or baseRgb
-                    maskFilter = BlurMaskFilter(inset * 0.8f, BlurMaskFilter.Blur.NORMAL)
-                }
-                canvas.drawRoundRect(RectF(inset, inset, w - inset, h - inset), innerR, innerR, fillPaint)
+            val bevelPaint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+                style = AndroidPaint.Style.STROKE
+                strokeWidth = bevelWidth * 1.8f
+                shader = LinearGradient(
+                    0f, 0f, 0f, h,
+                    intArrayOf(
+                        (topLightAlpha shl 24) or 0xFFFFFF,
+                        (sideLightAlpha shl 24) or 0xFFFFFF,
+                        (bottomLightAlpha shl 24) or 0xFFFFFF
+                    ),
+                    floatArrayOf(0f, 0.45f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                maskFilter = BlurMaskFilter(bevelWidth * 0.72f, BlurMaskFilter.Blur.NORMAL)
             }
+            canvas.drawRoundRect(RectF(0f, 0f, w, h), innerR, innerR, bevelPaint)
 
-            if (drawVectorRim) {
-                val rimStroke = 1.5f * density
+            // 4. Filete especular fino na extremidade (borda nítida de contato da luz)
+            if (showRim) {
+                val rimStroke = 1.6f * density
                 val rimPaint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
                     style = AndroidPaint.Style.STROKE
                     strokeWidth = rimStroke
                     shader = LinearGradient(
-                        0f, 0f, w, h,
+                        0f, 0f, 0f, h,
                         intArrayOf(
-                            applyTint(0xCC000000.toInt()),
-                            applyTint(0x33000000),
-                            applyTint(0x99000000.toInt())
+                            0xD9FFFFFF.toInt(), // Topo bem iluminado
+                            0x55FFFFFF,         // Laterais sutis
+                            0x40FFFFFF          // Base discreta
                         ),
-                        floatArrayOf(0f, 0.5f, 1f),
+                        floatArrayOf(0f, 0.45f, 1f),
                         Shader.TileMode.CLAMP
                     )
                 }
@@ -775,6 +778,7 @@ private class GlassCardAssets(
                 )
             }
 
+            canvas.restore()
             return resultBmp
         }
     }

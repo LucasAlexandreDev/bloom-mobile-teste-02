@@ -1,4 +1,4 @@
-package com.bloom.mobile.view.screen
+package com.bloom.mobile.view.screen.estudo
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.*
@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -426,7 +427,7 @@ fun HomeScreen(
 
                                 // Recorte interno do círculo para o preenchimento líquido e as plantas
                                 val circleClip = Path().apply {
-                                    addOval(androidx.compose.ui.geometry.Rect(0f, 0f, w, h))
+                                    addOval(Rect(0f, 0f, w, h))
                                 }
 
                                 clipPath(circleClip) {

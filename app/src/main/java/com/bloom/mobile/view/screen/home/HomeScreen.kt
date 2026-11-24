@@ -46,18 +46,14 @@ fun HomeScreen2(
     onNavigateToSettings: () -> Unit = {},
     onNavigateToProfile: () -> Unit = {}
 ) {
-    // Paleta de cores extraída da interface
     val DarkForestGreen = Color(0xFF284733)
-    val DeepTextGreen = Color(0xFF1F3828)
-    val MutedTextGreen = Color(0xFF425949)
-    val SoftCreamTint = Color(0xFFF6EFE2)
-    val SageGreenTint = Color(0xFFD5DFD2)
+    val DeepTextGreen = Color(0xFF1D3525)
+    val MutedTextGreen = Color(0xFF435B4B)
     val CoralBadgeBg = Color(0xFFE37872)
     val PlayButtonGreen = Color(0xFF83B965)
     val ProgressTrackGreen = Color(0xFF66BA8C)
 
     var selectedDayIndex by remember { mutableIntStateOf(2) }
-    var selectedNavIndex by remember { mutableIntStateOf(0) }
     var task1Count by remember { mutableIntStateOf(8) }
     var task2Count by remember { mutableIntStateOf(8) }
 
@@ -70,9 +66,9 @@ fun HomeScreen2(
         Pair("06", "Sex")
     )
 
-    ProvideLiquidBackdrop(backdropResId = backdropResId, blurRadius = 8.5f) {
+    ProvideLiquidBackdrop(backdropResId = backdropResId) {
         Box(modifier = Modifier.fillMaxSize()) {
-            // Imagem de fundo (Floresta ensolarada)
+            // 1. Imagem de fundo
             Image(
                 painter = painterResource(id = backdropResId),
                 contentDescription = null,
@@ -80,7 +76,7 @@ fun HomeScreen2(
                 modifier = Modifier.fillMaxSize()
             )
 
-            // Conteúdo principal rolável
+            // 2. Conteúdo principal rolável
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -92,20 +88,19 @@ fun HomeScreen2(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 // =============================================================
-                // 1. TOP BAR (Avatar, Menu Central, Badge SOS)
+                // TOP BAR (Avatar, Menu Central, Badge SOS)
                 // =============================================================
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    // Avatar do usuário
                     Box(
                         modifier = Modifier
                             .size(44.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.3f))
-                            .border(1.5.dp, Color.White.copy(alpha = 0.75f), CircleShape)
+                            .background(Color.White.copy(alpha = 0.45f))
+                            .border(1.5.dp, Color.White.copy(alpha = 0.85f), CircleShape)
                             .clickable { onNavigateToProfile() },
                         contentAlignment = Alignment.Center
                     ) {
@@ -117,12 +112,9 @@ fun HomeScreen2(
                         )
                     }
 
-                    // Botão de Grid Central em Liquid Glass
                     LiquidGlassSurface(
                         modifier = Modifier.size(44.dp),
                         cornerRadius = 22.dp,
-                        tintColor = SoftCreamTint,
-                        glassOpacity = 0.78f,
                         onClick = { }
                     ) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -135,13 +127,12 @@ fun HomeScreen2(
                         }
                     }
 
-                    // Badge SOS
                     Box(
                         modifier = Modifier
                             .height(38.dp)
                             .clip(RoundedCornerShape(19.dp))
                             .background(CoralBadgeBg)
-                            .border(1.dp, Color.White.copy(alpha = 0.45f), RoundedCornerShape(19.dp))
+                            .border(1.dp, Color.White.copy(alpha = 0.5f), RoundedCornerShape(19.dp))
                             .clickable { }
                             .padding(horizontal = 14.dp),
                         contentAlignment = Alignment.Center
@@ -167,7 +158,7 @@ fun HomeScreen2(
                 }
 
                 // =============================================================
-                // 2. SAUDAÇÃO + MASCOTE CAPIVARA
+                // SAUDAÇÃO + MASCOTE CAPIVARA
                 // =============================================================
                 Row(
                     modifier = Modifier
@@ -181,8 +172,6 @@ fun HomeScreen2(
                             .weight(1f)
                             .padding(end = 10.dp),
                         cornerRadius = 22.dp,
-                        tintColor = SoftCreamTint,
-                        glassOpacity = 0.78f,
                         isInteractive = false
                     ) {
                         Column(
@@ -213,7 +202,6 @@ fun HomeScreen2(
                         }
                     }
 
-                    // Mascote Capivara
                     Image(
                         painter = painterResource(id = mascotResId),
                         contentDescription = "Mascote Capivara",
@@ -223,13 +211,11 @@ fun HomeScreen2(
                 }
 
                 // =============================================================
-                // 3. CARD: CONTINUE DE ONDE PAROU (POMODORO)
+                // CARD: CONTINUE DE ONDE PAROU (POMODORO)
                 // =============================================================
                 LiquidGlassSurface(
                     modifier = Modifier.fillMaxWidth(),
                     cornerRadius = 24.dp,
-                    tintColor = SoftCreamTint,
-                    glassOpacity = 0.80f,
                     onClick = onNavigateToPomodoro
                 ) {
                     Row(
@@ -243,12 +229,11 @@ fun HomeScreen2(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.weight(1f)
                         ) {
-                            // Ícone Despertador
                             Box(
                                 modifier = Modifier
                                     .size(46.dp)
                                     .clip(CircleShape)
-                                    .background(Color.White.copy(alpha = 0.65f)),
+                                    .background(Color.White.copy(alpha = 0.85f)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Box(
@@ -297,13 +282,12 @@ fun HomeScreen2(
                             }
                         }
 
-                        // Botão Play Verde
                         Box(
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(CircleShape)
                                 .background(PlayButtonGreen)
-                                .border(1.5.dp, Color.White.copy(alpha = 0.6f), CircleShape),
+                                .border(1.5.dp, Color.White.copy(alpha = 0.75f), CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -317,13 +301,11 @@ fun HomeScreen2(
                 }
 
                 // =============================================================
-                // 4. CARD: MOMENTO BLOOM
+                // CARD: MOMENTO BLOOM
                 // =============================================================
                 LiquidGlassSurface(
                     modifier = Modifier.fillMaxWidth(),
                     cornerRadius = 24.dp,
-                    tintColor = SoftCreamTint,
-                    glassOpacity = 0.80f,
                     isInteractive = false
                 ) {
                     Column(
@@ -349,23 +331,21 @@ fun HomeScreen2(
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = "Se você mergulhar uma passa em um suco de uva ela vira uma uva?",
-                            color = DeepTextGreen.copy(alpha = 0.88f),
+                            color = DeepTextGreen.copy(alpha = 0.92f),
                             fontSize = 14.sp,
                             lineHeight = 20.sp,
                             fontWeight = FontWeight.Medium,
-                            modifier = Modifier.fillMaxWidth(0.85f)
+                            modifier = Modifier.fillMaxWidth(0.88f)
                         )
                     }
                 }
 
                 // =============================================================
-                // 5. CARD: CALENDÁRIO E SUAS TAREFAS
+                // CARD: CALENDÁRIO E SUAS TAREFAS
                 // =============================================================
                 LiquidGlassSurface(
                     modifier = Modifier.fillMaxWidth(),
                     cornerRadius = 26.dp,
-                    tintColor = SageGreenTint,
-                    glassOpacity = 0.82f,
                     isInteractive = false
                 ) {
                     Column(
@@ -373,7 +353,6 @@ fun HomeScreen2(
                             .fillMaxWidth()
                             .padding(16.dp)
                     ) {
-                        // Cabeçalho do Mês
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
@@ -414,7 +393,7 @@ fun HomeScreen2(
                                     modifier = Modifier
                                         .size(28.dp)
                                         .clip(CircleShape)
-                                        .background(Color.White.copy(alpha = 0.45f))
+                                        .background(Color.White.copy(alpha = 0.65f))
                                         .clickable { },
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -429,7 +408,7 @@ fun HomeScreen2(
                                     modifier = Modifier
                                         .size(28.dp)
                                         .clip(CircleShape)
-                                        .background(Color.White.copy(alpha = 0.45f))
+                                        .background(Color.White.copy(alpha = 0.65f))
                                         .clickable { },
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -445,7 +424,6 @@ fun HomeScreen2(
 
                         Spacer(modifier = Modifier.height(14.dp))
 
-                        // Seletor Horizontal de Dias
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
@@ -460,7 +438,7 @@ fun HomeScreen2(
                                         .clip(RoundedCornerShape(14.dp))
                                         .background(
                                             if (isSelected) DarkForestGreen
-                                            else Color.White.copy(alpha = 0.45f)
+                                            else Color.White.copy(alpha = 0.68f)
                                         )
                                         .clickable { selectedDayIndex = index }
                                         .padding(vertical = 8.dp),
@@ -494,7 +472,6 @@ fun HomeScreen2(
 
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        // Subtítulo Suas Tarefas
                         Text(
                             text = "Suas tarefas",
                             color = DeepTextGreen,
@@ -509,223 +486,30 @@ fun HomeScreen2(
 
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        // Item de Tarefa 1
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(Color.White.copy(alpha = 0.55f))
-                                .padding(horizontal = 12.dp, vertical = 10.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Circle,
-                                        contentDescription = null,
-                                        tint = MutedTextGreen,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Icon(
-                                        imageVector = Icons.Default.Pets,
-                                        contentDescription = null,
-                                        tint = DeepTextGreen,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(
-                                        text = "Dar comida pro cach...",
-                                        color = DeepTextGreen,
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontSize = 13.sp,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(22.dp)
-                                            .clip(CircleShape)
-                                            .background(Color.White.copy(alpha = 0.7f))
-                                            .clickable { if (task1Count < 10) task1Count++ },
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Add,
-                                            contentDescription = "Aumentar",
-                                            tint = DeepTextGreen,
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                    }
-                                    Box(
-                                        modifier = Modifier
-                                            .size(22.dp)
-                                            .clip(CircleShape)
-                                            .background(Color.White.copy(alpha = 0.7f))
-                                            .clickable { if (task1Count > 0) task1Count-- },
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Remove,
-                                            contentDescription = "Diminuir",
-                                            tint = DeepTextGreen,
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                    }
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(6.dp)
-                                        .clip(RoundedCornerShape(3.dp))
-                                        .background(Color.White.copy(alpha = 0.7f))
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth(task1Count / 10f)
-                                            .fillMaxHeight()
-                                            .clip(RoundedCornerShape(3.dp))
-                                            .background(ProgressTrackGreen)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Text(
-                                    text = "$task1Count/10",
-                                    color = DeepTextGreen,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 11.sp
-                                )
-                            }
-                        }
+                        TaskProgressItem(
+                            title = "Dar comida pro cach...",
+                            count = task1Count,
+                            onIncrement = { if (task1Count < 10) task1Count++ },
+                            onDecrement = { if (task1Count > 0) task1Count-- },
+                            deepTextGreen = DeepTextGreen,
+                            mutedTextGreen = MutedTextGreen,
+                            progressColor = ProgressTrackGreen
+                        )
 
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        // Item de Tarefa 2
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(Color.White.copy(alpha = 0.55f))
-                                .padding(horizontal = 12.dp, vertical = 10.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Circle,
-                                        contentDescription = null,
-                                        tint = MutedTextGreen,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Icon(
-                                        imageVector = Icons.Default.Pets,
-                                        contentDescription = null,
-                                        tint = DeepTextGreen,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(
-                                        text = "Dar comida pro cach...",
-                                        color = DeepTextGreen,
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontSize = 13.sp,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(22.dp)
-                                            .clip(CircleShape)
-                                            .background(Color.White.copy(alpha = 0.7f))
-                                            .clickable { if (task2Count < 10) task2Count++ },
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Add,
-                                            contentDescription = "Aumentar",
-                                            tint = DeepTextGreen,
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                    }
-                                    Box(
-                                        modifier = Modifier
-                                            .size(22.dp)
-                                            .clip(CircleShape)
-                                            .background(Color.White.copy(alpha = 0.7f))
-                                            .clickable { if (task2Count > 0) task2Count-- },
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Remove,
-                                            contentDescription = "Diminuir",
-                                            tint = DeepTextGreen,
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                    }
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(6.dp)
-                                        .clip(RoundedCornerShape(3.dp))
-                                        .background(Color.White.copy(alpha = 0.7f))
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth(task2Count / 10f)
-                                            .fillMaxHeight()
-                                            .clip(RoundedCornerShape(3.dp))
-                                            .background(ProgressTrackGreen)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Text(
-                                    text = "$task2Count/10",
-                                    color = DeepTextGreen,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 11.sp
-                                )
-                            }
-                        }
+                        TaskProgressItem(
+                            title = "Dar comida pro cach...",
+                            count = task2Count,
+                            onIncrement = { if (task2Count < 10) task2Count++ },
+                            onDecrement = { if (task2Count > 0) task2Count-- },
+                            deepTextGreen = DeepTextGreen,
+                            mutedTextGreen = MutedTextGreen,
+                            progressColor = ProgressTrackGreen
+                        )
 
                         Spacer(modifier = Modifier.height(14.dp))
 
-                        // Botão "+ Nova tarefa"
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -755,13 +539,11 @@ fun HomeScreen2(
                 }
 
                 // =============================================================
-                // 6. CARD: NOTÍCIAS
+                // CARD: NOTÍCIAS
                 // =============================================================
                 LiquidGlassSurface(
                     modifier = Modifier.fillMaxWidth(),
                     cornerRadius = 26.dp,
-                    tintColor = SageGreenTint,
-                    glassOpacity = 0.82f,
                     isInteractive = false
                 ) {
                     Column(
@@ -795,19 +577,17 @@ fun HomeScreen2(
 
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        // Carrossel horizontal de notícias
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            // Card de Notícia
                             Column(
                                 modifier = Modifier
                                     .width(210.dp)
                                     .clip(RoundedCornerShape(18.dp))
-                                    .background(Color.White.copy(alpha = 0.58f))
+                                    .background(Color.White.copy(alpha = 0.78f))
                                     .clickable { }
                                     .padding(10.dp)
                             ) {
@@ -864,12 +644,11 @@ fun HomeScreen2(
                     }
                 }
 
-                // Espaço extra para não ficar coberto pela Bottom Bar flutuante
                 Spacer(modifier = Modifier.height(92.dp))
             }
 
             // =================================================================
-            // 7. BOTTOM NAVIGATION BAR FLUTUANTE
+            // BOTTOM NAVIGATION BAR FLUTUANTE
             // =================================================================
             Box(
                 modifier = Modifier
@@ -879,7 +658,7 @@ fun HomeScreen2(
                         Brush.verticalGradient(
                             colors = listOf(
                                 Color.Transparent,
-                                Color.Black.copy(alpha = 0.25f)
+                                Color.Black.copy(alpha = 0.22f)
                             )
                         )
                     )
@@ -891,13 +670,10 @@ fun HomeScreen2(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    // Botão Home (Ativo)
                     LiquidGlassSurface(
                         modifier = Modifier.size(52.dp),
                         cornerRadius = 26.dp,
-                        tintColor = SoftCreamTint,
-                        glassOpacity = 0.85f,
-                        onClick = { selectedNavIndex = 0 }
+                        onClick = { }
                     ) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Box(
@@ -917,18 +693,12 @@ fun HomeScreen2(
                         }
                     }
 
-                    // Botão Explorar (Pílula Expandida)
                     LiquidGlassSurface(
                         modifier = Modifier
                             .height(52.dp)
                             .width(142.dp),
                         cornerRadius = 26.dp,
-                        tintColor = SoftCreamTint,
-                        glassOpacity = 0.85f,
-                        onClick = {
-                            selectedNavIndex = 1
-                            onNavigateToExplore()
-                        }
+                        onClick = onNavigateToExplore
                     ) {
                         Row(
                             modifier = Modifier
@@ -953,16 +723,10 @@ fun HomeScreen2(
                         }
                     }
 
-                    // Botão Configurações
                     LiquidGlassSurface(
                         modifier = Modifier.size(52.dp),
                         cornerRadius = 26.dp,
-                        tintColor = SoftCreamTint,
-                        glassOpacity = 0.85f,
-                        onClick = {
-                            selectedNavIndex = 2
-                            onNavigateToSettings()
-                        }
+                        onClick = onNavigateToSettings
                     ) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Icon(
@@ -975,6 +739,122 @@ fun HomeScreen2(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun TaskProgressItem(
+    title: String,
+    count: Int,
+    onIncrement: () -> Unit,
+    onDecrement: () -> Unit,
+    deepTextGreen: Color,
+    mutedTextGreen: Color,
+    progressColor: Color
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color.White.copy(alpha = 0.76f))
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Circle,
+                    contentDescription = null,
+                    tint = mutedTextGreen,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Icon(
+                    imageVector = Icons.Default.Pets,
+                    contentDescription = null,
+                    tint = deepTextGreen,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = title,
+                    color = deepTextGreen,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(
+                    modifier = Modifier
+                        .size(22.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.9f))
+                        .clickable { onIncrement() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Aumentar",
+                        tint = deepTextGreen,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(22.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.9f))
+                        .clickable { onDecrement() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Remove,
+                        contentDescription = "Diminuir",
+                        tint = deepTextGreen,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(Color.White.copy(alpha = 0.9f))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(count / 10f)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(progressColor)
+                )
+            }
+            Spacer(modifier = Modifier.width(10.dp))
+            Text(
+                text = "$count/10",
+                color = deepTextGreen,
+                fontWeight = FontWeight.Bold,
+                fontSize = 11.sp
+            )
         }
     }
 }
