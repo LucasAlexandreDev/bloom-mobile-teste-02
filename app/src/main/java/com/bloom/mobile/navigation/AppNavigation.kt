@@ -1,4 +1,3 @@
-
 /*
     Arquivo: AppNavigation.kt
     Autor: Lucas Alexandre da Silva
@@ -17,6 +16,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.bloom.mobile.view.screen.SplashScreen
+import com.bloom.mobile.view.screen.TesteScreen
 import com.bloom.mobile.view.screen.autenticacao.StartScreen
 import com.bloom.mobile.view.screen.autenticacao.LoginScreen
 import com.bloom.mobile.view.screen.autenticacao.CadastroScreen
@@ -24,7 +24,6 @@ import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha1
 import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha2
 import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha3
 import com.bloom.mobile.view.screen.home.HomeScreen2
-import com.bloom.mobile.view.screen.organizacao.HomeScreen
 
 
 @Composable
@@ -36,22 +35,28 @@ fun AppNavigation() {
 
     NavHost(
         navController = navController,
-        startDestination = BloomRoutes.HOME
+        startDestination = BloomRoutes.SPLASH
     ) {
 
 
         /* =================================================
-           TELA DE CADASTRO
+           TELA DE CADASTRO (MVVM)
            ================================================= */
 
         composable(BloomRoutes.CADASTRO) {
 
             CadastroScreen(
 
-                onCadastroClick = { nome, email, telefone, senha ->
+                onCadastroSucesso = {
 
-                    // TODO: Conectar com o ViewModel e a API.
+                    navController.navigate(BloomRoutes.HOME) {
 
+                        popUpTo(BloomRoutes.CADASTRO) {
+                            inclusive = true
+                        }
+
+                        launchSingleTop = true
+                    }
                 },
 
                 onVoltarClick = {
@@ -67,18 +72,6 @@ fun AppNavigation() {
                             launchSingleTop = true
                         }
                     }
-                },
-
-                onGoogleClick = {
-
-                    // TODO: Cadastro com Google.
-
-                },
-
-                onFacebookClick = {
-
-                    // TODO: Cadastro com Facebook.
-
                 }
             )
         }
@@ -87,6 +80,11 @@ fun AppNavigation() {
         composable(BloomRoutes.HOME) {
 
             HomeScreen2()
+        }
+
+        composable(BloomRoutes.TESTE) {
+
+            TesteScreen()
         }
 
 

@@ -25,4 +25,6 @@ object BloomRoutes {
 
         const val HOME = "home"
 
+        const val TESTE = "teste"
+
 }
