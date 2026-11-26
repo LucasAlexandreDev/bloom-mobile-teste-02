@@ -1,10 +1,8 @@
 package com.bloom.mobile.view.composable.poupap.home
 
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -110,8 +108,8 @@ fun AcessoRapido(
     @DrawableRes ideiasImageResId: Int = R.drawable.ideias,
     @DrawableRes mascoteImageResId: Int = R.drawable.mascote
 ) {
-    val DeepForestText = Color(0xFF233828)
-    val HandleBarColor = Color(0xFF4B5849)
+    val DeepBlackText = Color(0xFF141E16)
+    val HandleBarColor = Color(0xFF3E4B3C)
 
     val items = remember(
         pomodoroImageResId,
@@ -140,34 +138,15 @@ fun AcessoRapido(
         )
     }
 
-    // 1. Física de mola orgânica (estilo iOS / Dynamic Island) para movimento e escala
-    val scaleAndSlideProgress by animateFloatAsState(
-        targetValue = if (visible) 1f else 0f,
-        animationSpec = if (visible) {
-            spring(
-                dampingRatio = 0.76f,
-                stiffness = 260f
-            )
-        } else {
-            tween(
-                durationMillis = 220,
-                easing = CubicBezierEasing(0.4f, 0.0f, 0.2f, 1.0f)
-            )
-        },
-        label = "popupSpringProgress"
-    )
-
-    // 2. Opacidade separada: aparece rápido na abertura e desaparece suavemente no fechamento
-    val alphaProgress by animateFloatAsState(
+    // Mesma curva suave na entrada e na saída, sem travar a recomposição do shader
+    val animProgress by animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
         animationSpec = tween(
-            durationMillis = if (visible) 210 else 180,
-            easing = LinearOutSlowInEasing
+            durationMillis = 240,
+            easing = FastOutSlowInEasing
         ),
-        label = "popupAlphaProgress"
+        label = "quickAccessFluidProgress"
     )
-
-    if (alphaProgress <= 0.005f && !visible) return
 
     if (visible) {
         Box(
@@ -192,18 +171,24 @@ fun AcessoRapido(
                 .fillMaxWidth()
                 .wrapContentHeight()
                 .graphicsLayer {
-                    alpha = alphaProgress
-                    val currentScale = 0.35f + (0.65f * scaleAndSlideProgress)
+                    alpha = animProgress
+                    val currentScale = 0.84f + (0.16f * animProgress)
                     scaleX = currentScale
                     scaleY = currentScale
-                    translationY = (1f - scaleAndSlideProgress) * -42.dp.toPx()
+                    translationY = (1f - animProgress) * -22.dp.toPx()
                     transformOrigin = TransformOrigin(0.5f, 0f)
                 }
                 .clip(bubbleShape)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = {}
+                .then(
+                    if (visible) {
+                        Modifier.clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = {}
+                        )
+                    } else {
+                        Modifier
+                    }
                 )
         ) {
             LiquidGlassSurface(
@@ -229,7 +214,7 @@ fun AcessoRapido(
                             .background(HandleBarColor)
                     )
 
-                    // Conteúdo perfeitamente centralizado no corpo principal do card
+                    // Conteúdo centralizado
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -244,7 +229,7 @@ fun AcessoRapido(
                     ) {
                         Text(
                             text = "Acessos rápidos",
-                            color = DeepForestText,
+                            color = DeepBlackText,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 18.sp,
                             textAlign = TextAlign.Center
@@ -258,7 +243,7 @@ fun AcessoRapido(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            rows.forEachIndexed { rowIndex, rowItems ->
+                            rows.forEach { rowItems ->
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(
@@ -267,13 +252,11 @@ fun AcessoRapido(
                                     ),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    rowItems.forEachIndexed { colIndex, item ->
-                                        val itemIndex = rowIndex * 3 + colIndex
+                                    rowItems.forEach { item ->
                                         QuickAccessTile(
                                             item = item,
-                                            index = itemIndex,
-                                            parentVisible = visible,
-                                            textColor = DeepForestText,
+                                            enabled = visible,
+                                            textColor = DeepBlackText,
                                             modifier = Modifier.weight(1f),
                                             onClick = { onItemClick(item) }
                                         )
@@ -291,50 +274,19 @@ fun AcessoRapido(
 @Composable
 private fun QuickAccessTile(
     item: QuickAccessItem,
-    index: Int,
-    parentVisible: Boolean,
+    enabled: Boolean,
     textColor: Color,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val tileAlpha by animateFloatAsState(
-        targetValue = if (parentVisible) 1f else 0f,
-        animationSpec = tween(
-            durationMillis = if (parentVisible) 280 else 140,
-            delayMillis = if (parentVisible) 60 + (index * 35) else 0,
-            easing = LinearOutSlowInEasing
-        ),
-        label = "tileAlpha_$index"
-    )
-
-    val tileMotion by animateFloatAsState(
-        targetValue = if (parentVisible) 1f else 0f,
-        animationSpec = if (parentVisible) {
-            spring(
-                dampingRatio = 0.74f,
-                stiffness = 280f
-            )
-        } else {
-            tween(durationMillis = 150)
-        },
-        label = "tileMotion_$index"
-    )
-
     LiquidGlassSurface(
-        modifier = modifier
-            .aspectRatio(0.95f)
-            .graphicsLayer {
-                alpha = tileAlpha
-                val s = 0.78f + (0.22f * tileMotion)
-                scaleX = s
-                scaleY = s
-                translationY = (1f - tileMotion) * 18.dp.toPx()
-            },
+        modifier = modifier.aspectRatio(0.95f),
         cornerRadius = 18.dp,
         glassOpacity = 0.65f,
         centerFill = 0.12f,
         edgeFill = 0.34f,
-        onClick = onClick
+        isInteractive = enabled,
+        onClick = { if (enabled) onClick() }
     ) {
         Column(
             modifier = Modifier
@@ -356,7 +308,7 @@ private fun QuickAccessTile(
                 text = item.label,
                 color = textColor,
                 fontWeight = FontWeight.Bold,
-                fontSize = 11.sp,
+                fontSize = 11.5.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center

@@ -23,7 +23,6 @@ import com.bloom.mobile.view.screen.autenticacao.CadastroScreen
 import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha1
 import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha2
 import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha3
-import com.bloom.mobile.view.screen.home.HomeScreen2
 
 
 @Composable
@@ -35,8 +34,12 @@ fun AppNavigation() {
 
     NavHost(
         navController = navController,
-        startDestination = BloomRoutes.SPLASH
+        startDestination = BloomRoutes.TESTE
     ) {
+
+        composable(BloomRoutes.TESTE) {
+            TesteScreen()
+        }
 
 
         /* =================================================
@@ -75,18 +78,6 @@ fun AppNavigation() {
                 }
             )
         }
-
-
-        composable(BloomRoutes.HOME) {
-
-            HomeScreen2()
-        }
-
-        composable(BloomRoutes.TESTE) {
-
-            TesteScreen()
-        }
-
 
         /* =================================================
            SPLASH SCREEN
@@ -135,10 +126,16 @@ fun AppNavigation() {
 
             LoginScreen(
 
-                onLoginClick = { email, senha ->
+                onLoginSucesso = {
 
-                    // TODO: Autenticação.
+                    navController.navigate(BloomRoutes.HOME) {
 
+                        popUpTo(BloomRoutes.LOGIN) {
+                            inclusive = true
+                        }
+
+                        launchSingleTop = true
+                    }
                 },
 
                 onEsqueciSenhaClick = {
@@ -146,18 +143,6 @@ fun AppNavigation() {
                     navController.navigate(
                         BloomRoutes.RECUPERAR_SENHA1
                     )
-                },
-
-                onGoogleClick = {
-
-                    // TODO: Login com Google.
-
-                },
-
-                onFacebookClick = {
-
-                    // TODO: Login com Facebook.
-
                 },
 
                 onCadastroClick = {
