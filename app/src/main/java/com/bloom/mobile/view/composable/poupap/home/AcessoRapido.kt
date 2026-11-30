@@ -1,3 +1,10 @@
+/*
+    Arquivo: AcessoRapido.kt
+    Autor: Lucas Alexandre da Silva
+    Descrição: Popup expandido de acessos rápidos em Liquid Glass com texto verde escuro #344932
+               e proporções idênticas ao popup Explorar do menu inferior.
+*/
+
 package com.bloom.mobile.view.composable.poupap.home
 
 import androidx.annotation.DrawableRes
@@ -10,8 +17,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -26,6 +35,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,14 +53,11 @@ data class QuickAccessItem(
     @DrawableRes val imageResId: Int
 )
 
-/**
- * Formato geométrico com a ondulação/aba superior centralizada
- * perfeitamente alinhada ao botão central do Header.
- */
-class QuickAccessBubbleShape(
+class TopQuickAccessBubbleShape(
     private val bumpHeight: Dp = 18.dp,
-    private val bumpWidth: Dp = 88.dp,
-    private val cornerRadius: Dp = 28.dp
+    private val bumpWidth: Dp = 92.dp,
+    private val cornerRadius: Dp = 28.dp,
+    private val bumpCenterFraction: Float = 0.50f
 ) : Shape {
     override fun createOutline(
         size: Size,
@@ -62,25 +69,22 @@ class QuickAccessBubbleShape(
         val r = with(density) { cornerRadius.toPx() }.coerceAtMost((size.height - bh) / 2f)
         val w = size.width
         val h = size.height
-        val cx = w / 2f
+        val cx = (w * bumpCenterFraction).coerceIn(r + bw / 2f, w - r - bw / 2f)
         val halfBump = bw / 2f
 
         val path = Path().apply {
             moveTo(r, bh)
             lineTo((cx - halfBump).coerceAtLeast(r), bh)
-
             cubicTo(
                 x1 = cx - halfBump * 0.45f, y1 = bh,
                 x2 = cx - halfBump * 0.35f, y2 = 0f,
                 x3 = cx, y3 = 0f
             )
-
             cubicTo(
                 x1 = cx + halfBump * 0.35f, y1 = 0f,
                 x2 = cx + halfBump * 0.45f, y2 = bh,
                 x3 = (cx + halfBump).coerceAtMost(w - r), y3 = bh
             )
-
             lineTo(w - r, bh)
             quadraticTo(w, bh, w, bh + r)
             lineTo(w, h - r)
@@ -108,8 +112,8 @@ fun AcessoRapido(
     @DrawableRes ideiasImageResId: Int = R.drawable.ideias,
     @DrawableRes mascoteImageResId: Int = R.drawable.mascote
 ) {
-    val DeepBlackText = Color(0xFF141E16)
-    val HandleBarColor = Color(0xFF3E4B3C)
+    val DarkGreenText = Color(0xFF344932)
+    val HandleBarColor = Color(0xFF344932)
 
     val items = remember(
         pomodoroImageResId,
@@ -120,25 +124,25 @@ fun AcessoRapido(
         mascoteImageResId
     ) {
         listOf(
-            QuickAccessItem(id = "pomodoro", label = "Pomodoro", imageResId = pomodoroImageResId),
-            QuickAccessItem(id = "diario", label = "Diário", imageResId = diarioImageResId),
+            QuickAccessItem(id = "pomodoro", label = "Pomoro", imageResId = pomodoroImageResId),
+            QuickAccessItem(id = "diario", label = "Diario", imageResId = diarioImageResId),
             QuickAccessItem(id = "tarefas", label = "Tarefas", imageResId = tarefasImageResId),
-            QuickAccessItem(id = "musica", label = "Música", imageResId = musicaImageResId),
-            QuickAccessItem(id = "ideias", label = "Idéias", imageResId = ideiasImageResId),
+            QuickAccessItem(id = "musica", label = "Musica", imageResId = musicaImageResId),
+            QuickAccessItem(id = "ideias", label = "Ideias", imageResId = ideiasImageResId),
             QuickAccessItem(id = "mascote", label = "Mascote", imageResId = mascoteImageResId)
         )
     }
 
     val bumpHeight = 18.dp
     val bubbleShape = remember {
-        QuickAccessBubbleShape(
+        TopQuickAccessBubbleShape(
             bumpHeight = bumpHeight,
-            bumpWidth = 88.dp,
-            cornerRadius = 28.dp
+            bumpWidth = 92.dp,
+            cornerRadius = 28.dp,
+            bumpCenterFraction = 0.50f
         )
     }
 
-    // Mesma curva suave na entrada e na saída, sem travar a recomposição do shader
     val animProgress by animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
         animationSpec = tween(
@@ -147,18 +151,6 @@ fun AcessoRapido(
         ),
         label = "quickAccessFluidProgress"
     )
-
-    if (visible) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onDismiss
-                )
-        )
-    }
 
     Box(
         modifier = modifier.fillMaxWidth(),
@@ -175,8 +167,8 @@ fun AcessoRapido(
                     val currentScale = 0.84f + (0.16f * animProgress)
                     scaleX = currentScale
                     scaleY = currentScale
-                    translationY = (1f - animProgress) * -22.dp.toPx()
-                    transformOrigin = TransformOrigin(0.5f, 0f)
+                    translationY = -(1f - animProgress) * 22.dp.toPx()
+                    transformOrigin = TransformOrigin(0.50f, 0f)
                 }
                 .clip(bubbleShape)
                 .then(
@@ -202,64 +194,68 @@ fun AcessoRapido(
                 isInteractive = false,
                 showShadow = false
             ) {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    // Indicador superior (-) centralizado dentro da ondulação
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .padding(top = 11.dp)
-                            .width(24.dp)
-                            .height(3.5.dp)
-                            .clip(CircleShape)
-                            .background(HandleBarColor)
-                    )
-
-                    // Conteúdo centralizado
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(
-                                top = bumpHeight + 16.dp,
-                                bottom = 20.dp,
-                                start = 20.dp,
-                                end = 20.dp
-                            ),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = "Acessos rápidos",
-                            color = DeepBlackText,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 18.sp,
-                            textAlign = TextAlign.Center
+                CompositionLocalProvider(LocalContentColor provides DarkGreenText) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        // Indicador superior (-) centralizado na ondulação
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = 10.dp)
+                                .width(24.dp)
+                                .height(3.5.dp)
+                                .clip(CircleShape)
+                                .background(HandleBarColor)
                         )
 
-                        Spacer(modifier = Modifier.height(18.dp))
-
-                        val rows = items.chunked(3)
                         Column(
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(
+                                    top = bumpHeight + 16.dp,
+                                    bottom = 20.dp,
+                                    start = 20.dp,
+                                    end = 20.dp
+                                ),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.fillMaxWidth()
+                            verticalArrangement = Arrangement.Center
                         ) {
-                            rows.forEach { rowItems ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(
-                                        12.dp,
-                                        Alignment.CenterHorizontally
-                                    ),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    rowItems.forEach { item ->
-                                        QuickAccessTile(
-                                            item = item,
-                                            enabled = visible,
-                                            textColor = DeepBlackText,
-                                            modifier = Modifier.weight(1f),
-                                            onClick = { onItemClick(item) }
-                                        )
+                            Text(
+                                text = "Acessos rápidos",
+                                color = DarkGreenText,
+                                style = TextStyle(
+                                    color = DarkGreenText,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 18.sp,
+                                    textAlign = TextAlign.Center
+                                )
+                            )
+
+                            Spacer(modifier = Modifier.height(18.dp))
+
+                            val rows = items.chunked(3)
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                rows.forEach { rowItems ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(
+                                            12.dp,
+                                            Alignment.CenterHorizontally
+                                        ),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        rowItems.forEach { item ->
+                                            QuickAccessTile(
+                                                item = item,
+                                                enabled = visible,
+                                                textColor = DarkGreenText,
+                                                modifier = Modifier.weight(1f),
+                                                onClick = { onItemClick(item) }
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -282,37 +278,42 @@ private fun QuickAccessTile(
     LiquidGlassSurface(
         modifier = modifier.aspectRatio(0.95f),
         cornerRadius = 18.dp,
-        glassOpacity = 0.65f,
-        centerFill = 0.12f,
-        edgeFill = 0.34f,
+        glassOpacity = 0.46f,
+        centerFill = 0.08f,
+        edgeFill = 0.36f,
         isInteractive = enabled,
         onClick = { if (enabled) onClick() }
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 6.dp, vertical = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Image(
-                painter = painterResource(id = item.imageResId),
-                contentDescription = item.label,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.size(44.dp)
-            )
+        CompositionLocalProvider(LocalContentColor provides textColor) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 6.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Image(
+                    painter = painterResource(id = item.imageResId),
+                    contentDescription = item.label,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(44.dp)
+                )
 
-            Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
-            Text(
-                text = item.label,
-                color = textColor,
-                fontWeight = FontWeight.Bold,
-                fontSize = 11.5.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center
-            )
+                Text(
+                    text = item.label,
+                    color = textColor,
+                    style = TextStyle(
+                        color = textColor,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        textAlign = TextAlign.Center
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }

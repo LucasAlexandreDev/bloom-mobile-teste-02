@@ -50,18 +50,43 @@ fun Header(
     @DrawableRes avatarResId: Int = R.drawable.perfil,
     @DrawableRes quickAccessIconResId: Int = R.drawable.acesso_rapido,
     @DrawableRes sosIconResId: Int = R.drawable.sos,
+    isQuickAccessOpen: Boolean? = null,
+    onQuickAccessOpenChange: ((Boolean) -> Unit)? = null,
+    isSosOpen: Boolean? = null,
+    onSosOpenChange: ((Boolean) -> Unit)? = null,
     onProfileClick: () -> Unit = {},
     onQuickAccessItemClick: (QuickAccessItem) -> Unit = {}
 ) {
     val CoralTop = Color(0xFFE9887C)
     val CoralBottom = Color(0xFFDF6863)
 
-    // Estados internos independentes para cada popup
-    var isQuickAccessOpen by rememberSaveable { mutableStateOf(false) }
-    var isSosOpen by rememberSaveable { mutableStateOf(false) }
+    // Fallback interno caso o Header seja usado sozinho sem estado externo
+    var internalQuickAccessOpen by rememberSaveable { mutableStateOf(false) }
+    var internalSosOpen by rememberSaveable { mutableStateOf(false) }
+
+    val quickAccessVisible = isQuickAccessOpen ?: internalQuickAccessOpen
+    val sosVisible = isSosOpen ?: internalSosOpen
+
+    fun setQuickAccess(open: Boolean) {
+        if (onQuickAccessOpenChange != null) {
+            onQuickAccessOpenChange(open)
+        } else {
+            if (open) internalSosOpen = false
+            internalQuickAccessOpen = open
+        }
+    }
+
+    fun setSos(open: Boolean) {
+        if (onSosOpenChange != null) {
+            onSosOpenChange(open)
+        } else {
+            if (open) internalQuickAccessOpen = false
+            internalSosOpen = open
+        }
+    }
 
     val iconRotation by animateFloatAsState(
-        targetValue = if (isQuickAccessOpen) 45f else 0f,
+        targetValue = if (quickAccessVisible) 45f else 0f,
         animationSpec = tween(
             durationMillis = 240,
             easing = FastOutSlowInEasing
@@ -81,7 +106,7 @@ fun Header(
                 .fillMaxWidth()
                 .padding(horizontal = 18.dp, vertical = 10.dp)
         ) {
-            // 1. Imagem de Perfil (Esquerda) - Levemente maior (50.dp)
+            // 1. Imagem de Perfil (Esquerda)
             Image(
                 painter = painterResource(id = avatarResId),
                 contentDescription = "Perfil do usuário",
@@ -102,16 +127,13 @@ fun Header(
                     )
             )
 
-            // 2. Botão Central de Acesso Rápido (50.dp + ícone 24.dp)
+            // 2. Botão Central de Acesso Rápido
             LiquidGlassSurface(
                 modifier = Modifier
                     .align(Alignment.Center)
                     .size(50.dp),
                 cornerRadius = 25.dp,
-                onClick = {
-                    if (!isQuickAccessOpen) isSosOpen = false
-                    isQuickAccessOpen = !isQuickAccessOpen
-                }
+                onClick = { setQuickAccess(!quickAccessVisible) }
             ) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -128,7 +150,7 @@ fun Header(
                 }
             }
 
-            // 3. Botão SOS (Capsule Coral maior e mais proporcional: 44.dp de altura)
+            // 3. Botão SOS
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
@@ -147,10 +169,7 @@ fun Header(
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
-                        onClick = {
-                            if (!isSosOpen) isQuickAccessOpen = false
-                            isSosOpen = !isSosOpen
-                        }
+                        onClick = { setSos(!sosVisible) }
                     )
                     .padding(horizontal = 18.dp),
                 contentAlignment = Alignment.Center
@@ -160,37 +179,37 @@ fun Header(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Image(
-                        painter = painterResource(id = R.drawable.sos),
+                        painter = painterResource(id = sosIconResId),
                         contentDescription = "Ícone SOS",
                         contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(26.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                     Text(
                         text = "SOS",
                         color = Color(0xFFFFF5E9),
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 18.sp,
+                        fontSize = 15.sp,
                         letterSpacing = 0.6.sp
                     )
                 }
             }
         }
 
-        // Popup de Acesso Rápido (com espaçamento limpo abaixo do Header)
+        // Popup de Acesso Rápido
         AcessoRapido(
-            visible = isQuickAccessOpen,
-            onDismiss = { isQuickAccessOpen = false },
+            visible = quickAccessVisible,
+            onDismiss = { setQuickAccess(false) },
             onItemClick = { item ->
-                isQuickAccessOpen = false
+                setQuickAccess(false)
                 onQuickAccessItemClick(item)
             },
             modifier = Modifier.padding(top = 74.dp)
         )
 
-        // Popup SOS (com espaçamento limpo abaixo do Header, sem encostar na ponta)
+        // Popup SOS
         ButtonSOS(
-            visible = isSosOpen,
-            onDismiss = { isSosOpen = false },
+            visible = sosVisible,
+            onDismiss = { setSos(false) },
             modifier = Modifier.padding(top = 74.dp)
         )
     }

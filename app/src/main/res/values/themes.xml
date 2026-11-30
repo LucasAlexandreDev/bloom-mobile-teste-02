@@ -7,6 +7,9 @@
         <!-- Cor de segurança enquanto a interface do aplicativo é inicializada -->
         <item name="android:windowBackground">@color/splash_background</item>
 
+        <!-- Impede que o sistema (MIUI/Android) inverta automaticamente as cores escuras do texto -->
+        <item name="android:forceDarkAllowed">false</item>
+
     </style>
 
     <!-- Tema nativo da Splash Screen -->

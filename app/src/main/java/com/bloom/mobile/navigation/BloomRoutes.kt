@@ -25,6 +25,10 @@ object BloomRoutes {
 
         const val HOME = "home"
 
-        const val TESTE = "teste"
+        const val CHATBOT = "chatbot"
+
+        const val ORGANIZAR = "organizar"
+
+
 
 }

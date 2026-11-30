@@ -1,16 +1,17 @@
 /*
     Arquivo: MenuNavegationButton.kt
     Autor: Lucas Alexandre da Silva
-    Descrição: Barra de navegação inferior em Liquid Glass com indicador deslizante
-               horizontal, tintagem dinâmica de ícones e abertura do popup MenuNavegation.
+    Descrição: Barra de navegação inferior composta por 3 containers separados em Liquid Glass:
+               Home (circular), Explorar (pílula horizontal com popup) e Configurações (circular),
+               com texto verde escuro #344932 quando inativo e gradiente vertical #8D8C53 -> #555C32 quando selecionado.
 */
+
 package com.bloom.mobile.view.composable.home
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -20,9 +21,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,217 +43,295 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.bloom.mobile.R
 import com.bloom.mobile.view.composable.glass.LiquidGlassSurface
-import com.bloom.mobile.view.composable.poupap.home.MenuMoreItem
+import com.bloom.mobile.view.composable.poupap.home.MenuExploreItem
 import com.bloom.mobile.view.composable.poupap.home.MenuNavegation
+
 
 @Composable
 fun MenuNavegationButton(
     modifier: Modifier = Modifier,
     selectedIndex: Int? = null,
     onTabSelected: (Int) -> Unit = {},
-    onMoreItemClick: (MenuMoreItem) -> Unit = {},
+    isExplorePopupOpen: Boolean? = null,
+    onExplorePopupOpenChange: ((Boolean) -> Unit)? = null,
+    onExploreItemClick: (MenuExploreItem) -> Unit = {},
     @DrawableRes homeIconResId: Int = R.drawable.home,
-    @DrawableRes conteudosIconResId: Int = R.drawable.apps,
-    @DrawableRes maisIconResId: Int = R.drawable.settings
+    @DrawableRes explorarIconResId: Int = R.drawable.acesso_rapido,
+    @DrawableRes configuracoesIconResId: Int = R.drawable.settings
 ) {
-    // Cores padrão do Bloom
-    val SelectedWhite = Color(0xFFFFF5E9)
-    val DefaultGreen = Color(0xFF2D5836)
-    val PillGreenTop = Color(0xFF3E6F47)
-    val PillGreenBottom = Color(0xFF264E30)
+    val SelectedWhite = Color(0xFFFFFFFF)
+    val DarkGreenText = Color(0xFF344932)
 
-    // Inicia com Home (índice 0) selecionado por padrão
+    val ActiveGreenGradient = Brush.verticalGradient(
+        0.0f to Color(0xFF8D8C53),
+        1.0f to Color(0xFF555C32)
+    )
+
     var internalSelectedIndex by rememberSaveable { mutableIntStateOf(0) }
     val activeTabIndex = selectedIndex ?: internalSelectedIndex
 
-    // Estado de abertura do popup "Mais"
-    var isMorePopupOpen by rememberSaveable { mutableStateOf(false) }
+    var internalExplorePopupOpen by rememberSaveable { mutableStateOf(false) }
+    val explorePopupVisible = isExplorePopupOpen ?: internalExplorePopupOpen
 
-    // Índice visual do indicador deslizante (vai para a aba 2 enquanto o popup Mais está aberto)
-    val visualPillIndex = if (isMorePopupOpen) 2 else activeTabIndex
-
-    val tabs = remember(homeIconResId, conteudosIconResId, maisIconResId) {
-        listOf(
-            NavTabData(label = "Home", iconResId = homeIconResId),
-            NavTabData(label = "Conteúdos", iconResId = conteudosIconResId),
-            NavTabData(label = "Mais", iconResId = maisIconResId)
-        )
+    fun setExplorePopup(open: Boolean) {
+        if (onExplorePopupOpenChange != null) {
+            onExplorePopupOpenChange(open)
+        } else {
+            internalExplorePopupOpen = open
+        }
     }
+
+    val isHomeSelected = !explorePopupVisible && activeTabIndex == 0
+    val isExploreSelected = explorePopupVisible || activeTabIndex == 1
+    val isConfigSelected = !explorePopupVisible && activeTabIndex == 2
+
+    val homeCircleScale by animateFloatAsState(
+        targetValue = if (isHomeSelected) 1f else 0f,
+        animationSpec = spring(
+            dampingRatio = 0.78f,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "homeCircleSelection"
+    )
+
+    val configCircleScale by animateFloatAsState(
+        targetValue = if (isConfigSelected) 1f else 0f,
+        animationSpec = spring(
+            dampingRatio = 0.78f,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "configCircleSelection"
+    )
+
+    val explorePillAlpha by animateFloatAsState(
+        targetValue = if (isExploreSelected) 1f else 0f,
+        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+        label = "explorePillSelection"
+    )
+
+    val exploreContentColor by animateColorAsState(
+        targetValue = if (isExploreSelected) SelectedWhite else DarkGreenText,
+        animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
+        label = "exploreContentColor"
+    )
+
+    val exploreIconLiftProgress by animateFloatAsState(
+        targetValue = if (explorePopupVisible) 1f else 0f,
+        animationSpec = spring(
+            dampingRatio = 0.68f,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "exploreIconCornerLift"
+    )
 
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .wrapContentHeight()
             .navigationBarsPadding()
             .zIndex(10f),
         contentAlignment = Alignment.BottomCenter
     ) {
-        // Popup MenuNavegation posicionado logo acima da barra inferior
         MenuNavegation(
-            visible = isMorePopupOpen,
-            onDismiss = { isMorePopupOpen = false },
+            visible = explorePopupVisible,
+            onDismiss = { setExplorePopup(false) },
             onItemClick = { item ->
-                isMorePopupOpen = false
-                onMoreItemClick(item)
+                setExplorePopup(false)
+                onExploreItemClick(item)
             },
             modifier = Modifier.padding(bottom = 86.dp)
         )
 
-        // Barra horizontal inferior em Liquid Glass puro
-        Box(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp, vertical = 10.dp),
-            contentAlignment = Alignment.Center
+            horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            // 1. CONTAINER CIRCULAR: HOME (64.dp)
             LiquidGlassSurface(
-                modifier = Modifier
-                    .widthIn(max = 360.dp)
-                    .fillMaxWidth()
-                    .height(68.dp),
-                cornerRadius = 34.dp,
-                glassOpacity = 0.76f,
+                modifier = Modifier.size(64.dp),
+                cornerRadius = 32.dp,
+                glassOpacity = 0.74f,
                 centerFill = 0.16f,
                 edgeFill = 0.32f,
                 isInteractive = false,
                 showShadow = false
             ) {
-                BoxWithConstraints(
+                Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(6.dp)
-                ) {
-                    val tabWidth = maxWidth / 3f
-
-                    // Animação horizontal fluida da pílula de seleção de uma aba para a outra
-                    val indicatorOffsetX by animateDpAsState(
-                        targetValue = tabWidth * visualPillIndex,
-                        animationSpec = spring(
-                            dampingRatio = 0.80f,
-                            stiffness = Spring.StiffnessMediumLow
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = {
+                                setExplorePopup(false)
+                                internalSelectedIndex = 0
+                                onTabSelected(0)
+                            }
                         ),
-                        label = "navPillSlideOffset"
-                    )
-
-                    // Pílula verde que desliza horizontalmente por baixo do item ativo
+                    contentAlignment = Alignment.Center
+                ) {
                     Box(
                         modifier = Modifier
-                            .offset(x = indicatorOffsetX)
-                            .width(tabWidth)
-                            .fillMaxHeight()
-                            .clip(RoundedCornerShape(28.dp))
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(PillGreenTop, PillGreenBottom)
-                                )
-                            )
-                            .border(
-                                width = 1.dp,
-                                color = Color.White.copy(alpha = 0.35f),
-                                shape = RoundedCornerShape(28.dp)
-                            )
+                            .size(46.dp)
+                            .graphicsLayer {
+                                scaleX = homeCircleScale
+                                scaleY = homeCircleScale
+                                alpha = homeCircleScale
+                            }
+                            .clip(CircleShape)
+                            .background(ActiveGreenGradient)
                     )
 
-                    // 3 Abas horizontais
-                    Row(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalAlignment = Alignment.CenterVertically
+                    Image(
+                        painter = painterResource(id = homeIconResId),
+                        contentDescription = "Home",
+                        contentScale = ContentScale.Fit,
+                        colorFilter = ColorFilter.tint(
+                            if (isHomeSelected) SelectedWhite else DarkGreenText
+                        ),
+                        modifier = Modifier.size(23.dp)
+                    )
+                }
+            }
+
+            // 2. CONTAINER CENTRAL HORIZONTAL: EXPLORAR (height 64.dp, fonte 15.sp)
+            LiquidGlassSurface(
+                modifier = Modifier
+                    .widthIn(min = 164.dp, max = 184.dp)
+                    .height(64.dp),
+                cornerRadius = 32.dp,
+                glassOpacity = 0.74f,
+                centerFill = 0.16f,
+                edgeFill = 0.32f,
+                isInteractive = false,
+                showShadow = false
+            ) {
+                CompositionLocalProvider(LocalContentColor provides exploreContentColor) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = {
+                                    internalSelectedIndex = 1
+                                    onTabSelected(1)
+                                    setExplorePopup(!explorePopupVisible)
+                                }
+                            ),
+                        contentAlignment = Alignment.Center
                     ) {
-                        tabs.forEachIndexed { index, tab ->
-                            val isSelected = visualPillIndex == index
-                            val isMoreTab = index == 2
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(6.dp)
+                                .graphicsLayer {
+                                    alpha = explorePillAlpha
+                                }
+                                .clip(RoundedCornerShape(26.dp))
+                                .background(ActiveGreenGradient)
+                                .border(
+                                    width = 1.dp,
+                                    color = Color.White.copy(alpha = 0.25f),
+                                    shape = RoundedCornerShape(26.dp)
+                                )
+                        )
 
-                            // Transição suave entre verde padrão e branco via código
-                            val itemTint by animateColorAsState(
-                                targetValue = if (isSelected) SelectedWhite else DefaultGreen,
-                                animationSpec = tween(
-                                    durationMillis = 220,
-                                    easing = FastOutSlowInEasing
-                                ),
-                                label = "navItemColor_$index"
-                            )
-
-                            // Efeito da ponta superior direita levantada no ícone "Mais" ao abrir o popup
-                            val moreLiftProgress by animateFloatAsState(
-                                targetValue = if (isMoreTab && isMorePopupOpen) 1f else 0f,
-                                animationSpec = spring(
-                                    dampingRatio = 0.68f,
-                                    stiffness = Spring.StiffnessMediumLow
-                                ),
-                                label = "moreIconCornerLift"
-                            )
-
-                            Column(
+                        Row(
+                            modifier = Modifier.padding(horizontal = 20.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Image(
+                                painter = painterResource(id = explorarIconResId),
+                                contentDescription = "Explorar",
+                                contentScale = ContentScale.Fit,
+                                colorFilter = ColorFilter.tint(exploreContentColor),
                                 modifier = Modifier
-                                    .width(tabWidth)
-                                    .fillMaxHeight()
-                                    .clip(RoundedCornerShape(28.dp))
-                                    .clickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = null,
-                                        onClick = {
-                                            if (isMoreTab) {
-                                                isMorePopupOpen = !isMorePopupOpen
-                                            } else {
-                                                isMorePopupOpen = false
-                                                internalSelectedIndex = index
-                                                onTabSelected(index)
-                                            }
-                                        }
-                                    ),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Image(
-                                    painter = painterResource(id = tab.iconResId),
-                                    contentDescription = tab.label,
-                                    contentScale = ContentScale.Fit,
-                                    // Aplica branco via código quando selecionado; mantém o verde original quando inativo
-                                    colorFilter = if (isSelected) {
-                                        ColorFilter.tint(SelectedWhite)
-                                    } else {
-                                        null
-                                    },
-                                    modifier = Modifier
-                                        .size(22.dp)
-                                        .graphicsLayer {
-                                            if (isMoreTab) {
-                                                // Pivô no canto inferior esquerdo para levantar a ponta superior direita
-                                                transformOrigin = TransformOrigin(0.15f, 0.85f)
-                                                rotationZ = -14f * moreLiftProgress
-                                                translationX = 1.5.dp.toPx() * moreLiftProgress
-                                                translationY = -2.dp.toPx() * moreLiftProgress
-                                                val liftScale = 1f + (0.08f * moreLiftProgress)
-                                                scaleX = liftScale
-                                                scaleY = liftScale
-                                            }
-                                        }
-                                )
+                                    .size(22.dp)
+                                    .graphicsLayer {
+                                        transformOrigin = TransformOrigin(0.15f, 0.85f)
+                                        rotationZ = -14f * exploreIconLiftProgress
+                                        translationX = 1.5.dp.toPx() * exploreIconLiftProgress
+                                        translationY = -2.dp.toPx() * exploreIconLiftProgress
+                                        val liftScale = 1f + (0.08f * exploreIconLiftProgress)
+                                        scaleX = liftScale
+                                        scaleY = liftScale
+                                    }
+                            )
 
-                                Spacer(modifier = Modifier.height(3.dp))
-
-                                Text(
-                                    text = tab.label,
-                                    color = itemTint,
-                                    fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Bold,
-                                    fontSize = 11.sp,
-                                    maxLines = 1
-                                )
-                            }
+                            Text(
+                                text = "Explorar",
+                                color = exploreContentColor,
+                                style = TextStyle(
+                                    color = exploreContentColor,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp
+                                ),
+                                maxLines = 1
+                            )
                         }
                     }
+                }
+            }
+
+            // 3. CONTAINER CIRCULAR: CONFIGURAÇÕES (64.dp)
+            LiquidGlassSurface(
+                modifier = Modifier.size(64.dp),
+                cornerRadius = 32.dp,
+                glassOpacity = 0.74f,
+                centerFill = 0.16f,
+                edgeFill = 0.32f,
+                isInteractive = false,
+                showShadow = false
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = {
+                                setExplorePopup(false)
+                                internalSelectedIndex = 2
+                                onTabSelected(2)
+                            }
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(46.dp)
+                            .graphicsLayer {
+                                scaleX = configCircleScale
+                                scaleY = configCircleScale
+                                alpha = configCircleScale
+                            }
+                            .clip(CircleShape)
+                            .background(ActiveGreenGradient)
+                    )
+
+                    Image(
+                        painter = painterResource(id = configuracoesIconResId),
+                        contentDescription = "Configurações",
+                        contentScale = ContentScale.Fit,
+                        colorFilter = ColorFilter.tint(
+                            if (isConfigSelected) SelectedWhite else DarkGreenText
+                        ),
+                        modifier = Modifier.size(23.dp)
+                    )
                 }
             }
         }
     }
 }
-
-private data class NavTabData(
-    val label: String,
-    @DrawableRes val iconResId: Int
-)

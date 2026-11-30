@@ -1,8 +1,8 @@
 /*
     Arquivo: ButtonSOS.kt
     Autor: Lucas Alexandre da Silva
-    Descrição: Popup de emergência (SOS) com opções de discagem para SAMU,
-               CVV e abertura da agenda de contatos do dispositivo.
+    Descrição: Popup de emergência (SOS) com textos em verde escuro #344932,
+               opções de discagem para SAMU, CVV e abertura da agenda de contatos.
 */
 
 package com.bloom.mobile.view.composable.poupap.home
@@ -29,8 +29,10 @@ import androidx.compose.material.icons.rounded.Contacts
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.LocalHospital
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +48,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -63,9 +66,8 @@ fun ButtonSOS(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    // Textos em preto para contraste legível sobre o Liquid Glass
-    val BlackTitle = Color(0xFF141E16)
-    val BlackSubtitle = Color(0xFF2B352D)
+    // Verde escuro exato (#344932)
+    val DarkGreenText = Color(0xFF344932)
 
     // Cores temáticas de cada opção
     val CoralAccent = Color(0xFFDF6863)
@@ -73,7 +75,6 @@ fun ButtonSOS(
     val WarmGold = Color(0xFFC88232)
     val LeafGreen = Color(0xFF2E5A38)
 
-    // Controla qual opção foi selecionada para preencher o card antes da ação
     var selectedOptionId by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(visible) {
@@ -82,7 +83,6 @@ fun ButtonSOS(
         }
     }
 
-    // Animação fluida idêntica na entrada e na saída
     val animProgress by animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
         animationSpec = tween(
@@ -92,7 +92,6 @@ fun ButtonSOS(
         label = "sosFluidProgress"
     )
 
-    // Camada transparente para fechar ao tocar fora do card
     if (visible) {
         Box(
             modifier = Modifier
@@ -144,140 +143,147 @@ fun ButtonSOS(
                 isInteractive = false,
                 showShadow = false
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 18.dp, vertical = 18.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    // Cabeçalho + Botão Fechar (X)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                CompositionLocalProvider(LocalContentColor provides DarkGreenText) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 18.dp, vertical = 18.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Column(
-                            modifier = Modifier.weight(1f)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(
-                                text = "Central de Apoio SOS",
-                                color = BlackTitle,
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 18.sp
-                            )
-                            Text(
-                                text = "Escolha uma opção de atendimento:",
-                                color = BlackSubtitle,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 12.sp
-                            )
-                        }
-
-                        LiquidGlassSurface(
-                            modifier = Modifier.size(34.dp),
-                            cornerRadius = 17.dp,
-                            glassOpacity = 0.65f,
-                            centerFill = 0.14f,
-                            edgeFill = 0.35f,
-                            isInteractive = visible,
-                            onClick = { if (visible) onDismiss() }
-                        ) {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
+                            Column(
+                                modifier = Modifier.weight(1f)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Close,
-                                    contentDescription = "Fechar janela SOS",
-                                    tint = BlackTitle,
-                                    modifier = Modifier.size(18.dp)
+                                Text(
+                                    text = "Central de Apoio SOS",
+                                    color = DarkGreenText,
+                                    style = TextStyle(
+                                        color = DarkGreenText,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 18.sp
+                                    )
+                                )
+                                Text(
+                                    text = "Escolha uma opção de atendimento:",
+                                    color = DarkGreenText,
+                                    style = TextStyle(
+                                        color = DarkGreenText,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 12.sp
+                                    )
                                 )
                             }
+
+                            LiquidGlassSurface(
+                                modifier = Modifier.size(34.dp),
+                                cornerRadius = 17.dp,
+                                glassOpacity = 0.65f,
+                                centerFill = 0.14f,
+                                edgeFill = 0.35f,
+                                isInteractive = visible,
+                                onClick = { if (visible) onDismiss() }
+                            ) {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Close,
+                                        contentDescription = "Fechar janela SOS",
+                                        tint = DarkGreenText,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
                         }
+
+                        Spacer(modifier = Modifier.height(2.dp))
+
+                        // 1. SAMU
+                        SosOptionCard(
+                            enabled = visible,
+                            isSelected = selectedOptionId == "samu",
+                            title = "SAMU",
+                            subtitle = "Serviço de Atendimento Móvel de Urgência",
+                            actionLabel = "Ligar",
+                            icon = Icons.Rounded.LocalHospital,
+                            accentColor = CoralAccent,
+                            accentGradientEnd = CoralLight,
+                            titleColor = DarkGreenText,
+                            subtitleColor = DarkGreenText,
+                            onClick = {
+                                selectedOptionId = "samu"
+                                scope.launch {
+                                    delay(160)
+                                    onDismiss()
+                                    val intent = Intent(Intent.ACTION_DIAL).apply {
+                                        data = Uri.parse("tel:192")
+                                    }
+                                    context.startActivity(intent)
+                                }
+                            }
+                        )
+
+                        // 2. CVV
+                        SosOptionCard(
+                            enabled = visible,
+                            isSelected = selectedOptionId == "cvv",
+                            title = "CVV",
+                            subtitle = "Centro de Valorização da Vida — apoio emocional",
+                            actionLabel = "Ligar",
+                            icon = Icons.Rounded.Favorite,
+                            accentColor = WarmGold,
+                            accentGradientEnd = Color(0xFFE3A65B),
+                            titleColor = DarkGreenText,
+                            subtitleColor = DarkGreenText,
+                            onClick = {
+                                selectedOptionId = "cvv"
+                                scope.launch {
+                                    delay(160)
+                                    onDismiss()
+                                    val intent = Intent(Intent.ACTION_DIAL).apply {
+                                        data = Uri.parse("tel:188")
+                                    }
+                                    context.startActivity(intent)
+                                }
+                            }
+                        )
+
+                        // 3. Contatos do Celular
+                        SosOptionCard(
+                            enabled = visible,
+                            isSelected = selectedOptionId == "contatos",
+                            title = "Contatos",
+                            subtitle = "Abrir lista de contatos do telefone para ligar",
+                            actionLabel = "Abrir",
+                            icon = Icons.Rounded.Contacts,
+                            accentColor = LeafGreen,
+                            accentGradientEnd = Color(0xFF4C8057),
+                            titleColor = DarkGreenText,
+                            subtitleColor = DarkGreenText,
+                            onClick = {
+                                selectedOptionId = "contatos"
+                                scope.launch {
+                                    delay(160)
+                                    onDismiss()
+                                    val contactsIntent = Intent(
+                                        Intent.ACTION_VIEW,
+                                        ContactsContract.Contacts.CONTENT_URI
+                                    )
+                                    try {
+                                        context.startActivity(contactsIntent)
+                                    } catch (_: Exception) {
+                                        val dialerIntent = Intent(Intent.ACTION_DIAL)
+                                        context.startActivity(dialerIntent)
+                                    }
+                                }
+                            }
+                        )
                     }
-
-                    Spacer(modifier = Modifier.height(2.dp))
-
-                    // 1. SAMU (sem número no título, ação uniforme "Ligar")
-                    SosOptionCard(
-                        enabled = visible,
-                        isSelected = selectedOptionId == "samu",
-                        title = "SAMU",
-                        subtitle = "Serviço de Atendimento Móvel de Urgência",
-                        actionLabel = "Ligar",
-                        icon = Icons.Rounded.LocalHospital,
-                        accentColor = CoralAccent,
-                        accentGradientEnd = CoralLight,
-                        titleColor = BlackTitle,
-                        subtitleColor = BlackSubtitle,
-                        onClick = {
-                            selectedOptionId = "samu"
-                            scope.launch {
-                                delay(160)
-                                onDismiss()
-                                val intent = Intent(Intent.ACTION_DIAL).apply {
-                                    data = Uri.parse("tel:192")
-                                }
-                                context.startActivity(intent)
-                            }
-                        }
-                    )
-
-                    // 2. CVV (sem número no título, ação uniforme "Ligar")
-                    SosOptionCard(
-                        enabled = visible,
-                        isSelected = selectedOptionId == "cvv",
-                        title = "CVV",
-                        subtitle = "Centro de Valorização da Vida — apoio emocional",
-                        actionLabel = "Ligar",
-                        icon = Icons.Rounded.Favorite,
-                        accentColor = WarmGold,
-                        accentGradientEnd = Color(0xFFE3A65B),
-                        titleColor = BlackTitle,
-                        subtitleColor = BlackSubtitle,
-                        onClick = {
-                            selectedOptionId = "cvv"
-                            scope.launch {
-                                delay(160)
-                                onDismiss()
-                                val intent = Intent(Intent.ACTION_DIAL).apply {
-                                    data = Uri.parse("tel:188")
-                                }
-                                context.startActivity(intent)
-                            }
-                        }
-                    )
-
-                    // 3. Contatos do Celular (ação uniforme "Abrir" com o mesmo ícone de telefone)
-                    SosOptionCard(
-                        enabled = visible,
-                        isSelected = selectedOptionId == "contatos",
-                        title = "Contatos",
-                        subtitle = "Abrir lista de contatos do telefone para ligar",
-                        actionLabel = "Abrir",
-                        icon = Icons.Rounded.Contacts,
-                        accentColor = LeafGreen,
-                        accentGradientEnd = Color(0xFF4C8057),
-                        titleColor = BlackTitle,
-                        subtitleColor = BlackSubtitle,
-                        onClick = {
-                            selectedOptionId = "contatos"
-                            scope.launch {
-                                delay(160)
-                                onDismiss()
-                                val contactsIntent = Intent(
-                                    Intent.ACTION_VIEW,
-                                    ContactsContract.Contacts.CONTENT_URI
-                                )
-                                try {
-                                    context.startActivity(contactsIntent)
-                                } catch (_: Exception) {
-                                    val dialerIntent = Intent(Intent.ACTION_DIAL)
-                                    context.startActivity(dialerIntent)
-                                }
-                            }
-                        }
-                    )
                 }
             }
         }
@@ -302,7 +308,6 @@ private fun SosOptionCard(
     val isPressed by interactionSource.collectIsPressedAsState()
     val isActive = isPressed || isSelected
 
-    // Preenchimento colorido animado ao pressionar/selecionar o card
     val cardFillColor by animateColorAsState(
         targetValue = if (isActive) accentColor.copy(alpha = 0.88f) else Color.Transparent,
         animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing),
@@ -338,9 +343,9 @@ private fun SosOptionCard(
             .fillMaxWidth()
             .height(66.dp),
         cornerRadius = 18.dp,
-        glassOpacity = 0.65f,
-        centerFill = 0.12f,
-        edgeFill = 0.34f,
+        glassOpacity = 0.46f,
+        centerFill = 0.08f,
+        edgeFill = 0.36f,
         isInteractive = false,
         showShadow = false
     ) {
@@ -358,7 +363,6 @@ private fun SosOptionCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Ícone circular com destaque da categoria
             Box(
                 modifier = Modifier
                     .size(40.dp)
@@ -383,7 +387,6 @@ private fun SosOptionCard(
                 )
             }
 
-            // Apenas a sigla/nome e a descrição
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.Center
@@ -391,23 +394,28 @@ private fun SosOptionCard(
                 Text(
                     text = title,
                     color = animatedTitleColor,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 14.5.sp,
+                    style = TextStyle(
+                        color = animatedTitleColor,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 14.5.sp
+                    ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = subtitle,
                     color = animatedSubtitleColor,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 11.sp,
-                    lineHeight = 13.5.sp,
+                    style = TextStyle(
+                        color = animatedSubtitleColor,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 11.sp,
+                        lineHeight = 13.5.sp
+                    ),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
 
-            // Pílula direita com largura fixa (84.dp) para alinhamento idêntico nos 3 cards
             Box(
                 modifier = Modifier
                     .width(84.dp)
@@ -434,8 +442,11 @@ private fun SosOptionCard(
                     Text(
                         text = actionLabel,
                         color = pillContentColor,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 12.sp
+                        style = TextStyle(
+                            color = pillContentColor,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 12.sp
+                        )
                     )
                 }
             }

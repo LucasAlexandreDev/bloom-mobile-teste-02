@@ -16,13 +16,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.bloom.mobile.view.screen.SplashScreen
-import com.bloom.mobile.view.screen.TesteScreen
 import com.bloom.mobile.view.screen.autenticacao.StartScreen
 import com.bloom.mobile.view.screen.autenticacao.LoginScreen
 import com.bloom.mobile.view.screen.autenticacao.CadastroScreen
 import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha1
 import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha2
 import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha3
+import com.bloom.mobile.view.screen.home.ChatbotScreen
+import com.bloom.mobile.view.screen.home.HomeScreen
+import com.bloom.mobile.view.screen.organizacao.OrganizarScreen
 
 
 @Composable
@@ -34,13 +36,8 @@ fun AppNavigation() {
 
     NavHost(
         navController = navController,
-        startDestination = BloomRoutes.TESTE
+        startDestination = BloomRoutes.ORGANIZAR
     ) {
-
-        composable(BloomRoutes.TESTE) {
-            TesteScreen()
-        }
-
 
         /* =================================================
            TELA DE CADASTRO (MVVM)
@@ -295,6 +292,18 @@ fun AppNavigation() {
                     navController.popBackStack()
                 }
             )
+        }
+
+        composable(BloomRoutes.HOME) {
+            HomeScreen()
+        }
+
+        composable(BloomRoutes.CHATBOT) {
+            ChatbotScreen()
+        }
+
+        composable(BloomRoutes.ORGANIZAR) {
+            OrganizarScreen()
         }
     }
 }
