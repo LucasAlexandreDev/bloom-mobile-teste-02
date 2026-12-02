@@ -10,6 +10,7 @@ import com.bloom.mobile.model.autenticacao.AutenticacaoResponse
 import com.bloom.mobile.model.autenticacao.CadastroAlunoRequest
 import com.bloom.mobile.model.autenticacao.CadastroSocialRequest
 import com.bloom.mobile.model.autenticacao.LoginRequest
+import com.bloom.mobile.model.autenticacao.LoginResponse
 import com.bloom.mobile.model.autenticacao.LoginSocialRequest
 import com.bloom.mobile.model.autenticacao.RedefinirSenhaRequest
 import com.bloom.mobile.model.autenticacao.SolicitarRecuperacaoRequest
@@ -23,45 +24,45 @@ interface AutenticacaoApiService {
 
     // --- Cadastro ---
     @Headers("Content-Type: application/json", "Accept: application/json")
-    @POST("cadastro/aluno")
+    @POST("autenticacao/cadastro/aluno")
     suspend fun cadastrarAluno(
         @Body request: CadastroAlunoRequest
     ): Response<AutenticacaoResponse>
 
     @Headers("Content-Type: application/json", "Accept: application/json")
-    @POST("cadastro/social")
+    @POST("autenticacao/cadastro/social")
     suspend fun cadastrarSocial(
         @Body request: CadastroSocialRequest
     ): Response<AutenticacaoResponse>
 
     // --- Login ---
     @Headers("Content-Type: application/json", "Accept: application/json")
-    @POST("login")
+    @POST("autenticacao/login")
     suspend fun login(
         @Body request: LoginRequest
-    ): Response<AutenticacaoResponse>
+    ): Response<LoginResponse>
 
     @Headers("Content-Type: application/json", "Accept: application/json")
-    @POST("login/social")
+    @POST("autenticacao/login/social")
     suspend fun loginSocial(
         @Body request: LoginSocialRequest
-    ): Response<AutenticacaoResponse>
+    ): Response<LoginResponse>
 
     // --- Recuperação de Senha ---
     @Headers("Content-Type: application/json", "Accept: application/json")
-    @POST("recuperar-senha")
+    @POST("autenticacao/recuperar-senha")
     suspend fun solicitarRecuperacaoSenha(
         @Body request: SolicitarRecuperacaoRequest
     ): Response<AutenticacaoResponse>
 
     @Headers("Content-Type: application/json", "Accept: application/json")
-    @POST("recuperar-senha/validar-codigo")
+    @POST("autenticacao/recuperar-senha/validar-codigo")
     suspend fun validarCodigoRecuperacao(
         @Body request: ValidarCodigoRequest
     ): Response<AutenticacaoResponse>
 
     @Headers("Content-Type: application/json", "Accept: application/json")
-    @POST("recuperar-senha/redefinir")
+    @POST("autenticacao/recuperar-senha/redefinir")
     suspend fun redefinirSenha(
         @Body request: RedefinirSenhaRequest
     ): Response<AutenticacaoResponse>

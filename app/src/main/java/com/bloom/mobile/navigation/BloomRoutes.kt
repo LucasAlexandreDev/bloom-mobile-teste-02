@@ -27,7 +27,15 @@ object BloomRoutes {
 
         const val CHATBOT = "chatbot"
 
-        const val ORGANIZAR = "organizar"
+        const val DENUNCIA = "denuncia"
+        const val HISTORICO_DENUNCIAS = "historico_denuncias"
+
+        const val DETALHES_DENUNCIA = "detalhes_denuncia/{denunciaId}"
+        fun detalhesDenuncia(denunciaId: Int): String = "detalhes_denuncia/$denunciaId"
+
+        const val CHAT_DENUNCIA = "chat_denuncia/{denunciaId}"
+        fun chatDenuncia(denunciaId: Int): String = "chat_denuncia/$denunciaId"
+
 
 
 

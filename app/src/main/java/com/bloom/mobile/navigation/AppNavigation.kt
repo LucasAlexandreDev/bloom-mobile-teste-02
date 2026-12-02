@@ -22,9 +22,12 @@ import com.bloom.mobile.view.screen.autenticacao.CadastroScreen
 import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha1
 import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha2
 import com.bloom.mobile.view.screen.autenticacao.RecuperarSenha3
+import com.bloom.mobile.view.screen.denuncia.ChatDenunciaScreen
+import com.bloom.mobile.view.screen.denuncia.DenunciaScreen
+import com.bloom.mobile.view.screen.denuncia.DetalhesDenunciaScreen
+import com.bloom.mobile.view.screen.denuncia.HistoricoDenunciasScreen
 import com.bloom.mobile.view.screen.home.ChatbotScreen
 import com.bloom.mobile.view.screen.home.HomeScreen
-import com.bloom.mobile.view.screen.organizacao.OrganizarScreen
 
 
 @Composable
@@ -36,7 +39,7 @@ fun AppNavigation() {
 
     NavHost(
         navController = navController,
-        startDestination = BloomRoutes.ORGANIZAR
+        startDestination = BloomRoutes.DENUNCIA
     ) {
 
         /* =================================================
@@ -302,8 +305,87 @@ fun AppNavigation() {
             ChatbotScreen()
         }
 
-        composable(BloomRoutes.ORGANIZAR) {
-            OrganizarScreen()
+        // Tela 1: Fazer Denúncia
+        composable(route = BloomRoutes.DENUNCIA) {
+            DenunciaScreen(
+                onVoltarClick = {
+                    navController.popBackStack()
+                },
+                // 1. Ao clicar no ícone de histórico no topo direito:
+                onAbrirHistoricoClick = {
+                    navController.navigate(BloomRoutes.HISTORICO_DENUNCIAS) {
+                        launchSingleTop = true
+                    }
+                },
+                // 2. Ao clicar no botão verde "Fazer denúncia":
+                onEnviarDenunciaClick = { formState ->
+                    // Aqui você chama o seu ViewModel para enviar (POST /denuncia) com o formState
+                    // viewModel.enviarDenuncia(formState)
+
+                    // Em seguida, navega para a tela de Histórico
+                    navController.navigate(BloomRoutes.HISTORICO_DENUNCIAS) {
+                        launchSingleTop = true
+                    }
+                },
+                onProfileClick = { /* sua navegação de perfil */ },
+                onTabSelected = { /* sua navegação da barra inferior */ }
+            )
+        }
+
+        // Tela 2: Suas Denúncias (Histórico)
+        composable(route = BloomRoutes.HISTORICO_DENUNCIAS) {
+            HistoricoDenunciasScreen(
+                onVoltarClick = {
+                    navController.popBackStack()
+                },
+                onDenunciaClick = { denunciaId ->
+                    navController.navigate(BloomRoutes.detalhesDenuncia(denunciaId)) {
+                        launchSingleTop = true
+                    }
+                },
+                onProfileClick = { /* sua navegação de perfil */ },
+                onTabSelected = { /* sua navegação da barra inferior */ }
+            )
+        }
+
+// Tela 3: Detalhes da Denúncia (GET /denuncia/{id})
+        composable(
+            route = BloomRoutes.DETALHES_DENUNCIA,
+            arguments = listOf(
+                navArgument("denunciaId") {
+                    type = NavType.IntType
+                }
+            )
+        ) { backStackEntry ->
+            val denunciaId = backStackEntry.arguments?.getInt("denunciaId") ?: 1
+
+            DetalhesDenunciaScreen(
+                denunciaId = denunciaId,
+                onVoltarClick = {
+                    navController.popBackStack()
+                },
+                onAbrirChatEquipeClick = { id ->
+                    navController.navigate(BloomRoutes.chatDenuncia(id)) {
+                        launchSingleTop = true
+                    }
+                },
+                onProfileClick = { /* sua navegação de perfil */ },
+                onTabSelected = { /* sua navegação da barra inferior */ }
+            )
+        }
+
+        composable(
+            route = BloomRoutes.CHAT_DENUNCIA,
+            arguments = listOf(navArgument("denunciaId") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val denunciaId = backStackEntry.arguments?.getInt("denunciaId") ?: 1
+            ChatDenunciaScreen(
+                denunciaId = denunciaId,
+                onVoltarClick = { navController.popBackStack() },
+                onVerDetalhesClick = { navController.popBackStack() },
+                onProfileClick = { /* sua navegação de perfil */ },
+                onTabSelected = { /* sua navegação da barra inferior */ }
+            )
         }
     }
 }
