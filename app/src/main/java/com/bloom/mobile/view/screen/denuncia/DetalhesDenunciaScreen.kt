@@ -4,12 +4,12 @@
     Data: 01/12/2026
     Descrição: Tela 3 do módulo de Denúncias do Bloom (Detalhes da Denúncia - GET /denuncia/{id}).
                Exibe dentro do container principal em Liquid Glass puro:
-               - Cabeçalho com protocolo (#02481) e última atualização
-               - Card "Acompanhamento" com linha do tempo de etapas (Enviada, Lida pela equipe,
+- Cabeçalho com protocolo (#02481) e última atualização
+- Card "Acompanhamento" com linha do tempo de etapas (Enviada, Lida pela equipe,
                  Em andamento e Encerrada)
-               - Card interativo "Mensagens da equipe" com contador de não lidas e acesso ao chat
-               - Card "Informações da denúncia" (Tipo com medalha Liquid Glass, Quando, Onde e Envolvidos)
-               - Card "Relato:" limitado às 4 primeiras linhas com reticências (...) e expansão limpa.
+- Card interativo "Mensagens da equipe" com contador de não lidas e acesso ao chat
+- Card "Informações da denúncia" (Tipo com medalha Liquid Glass, Quando, Onde e Envolvidos)
+- Card "Relato:" limitado às 4 primeiras linhas com reticências (...) e expansão limpa.
 */
 package com.bloom.mobile.view.screen.denuncia
 
@@ -81,7 +81,7 @@ private enum class ActiveDetalhesPopup {
 }
 
 /**
- * Etapas possíveis da linha do tempo de acompanhamento da denúncia.
+- Etapas possíveis da linha do tempo de acompanhamento da denúncia.
  */
 enum class EtapaAcompanhamento {
     ENVIADA,
@@ -91,7 +91,7 @@ enum class EtapaAcompanhamento {
 }
 
 /**
- * Modelo de apresentação completo dos detalhes de uma denúncia (GET /denuncia/{id}).
+- Modelo de apresentação completo dos detalhes de uma denúncia (GET /denuncia/{id}).
  */
 data class DetalhesDenunciaUiModel(
     val id: Int,
@@ -135,6 +135,7 @@ fun DetalhesDenunciaScreen(
     isLoading: Boolean = false,
     onVoltarClick: () -> Unit = {},
     onAbrirChatEquipeClick: (Int) -> Unit = {},
+    onHomeClick: () -> Unit = {},
     onProfileClick: () -> Unit = {},
     onQuickAccessItemClick: (QuickAccessItem) -> Unit = {},
     onTabSelected: (Int) -> Unit = {},
@@ -323,7 +324,8 @@ fun DetalhesDenunciaScreen(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .zIndex(20f),
-                selectedIndex = 1,
+                selectedIndex = -1,
+                onHomeClick = onHomeClick,
                 onTabSelected = onTabSelected,
                 isExplorePopupOpen = activePopup == ActiveDetalhesPopup.EXPLORE,
                 onExplorePopupOpenChange = { open ->
@@ -348,8 +350,8 @@ private data class ItemEtapaTimeline(
 )
 
 /**
- * Card "Acompanhamento" em Liquid Glass puro com linha do tempo vertical
- * das 4 etapas de tramitação da denúncia.
+- Card "Acompanhamento" em Liquid Glass puro com linha do tempo vertical
+- das 4 etapas de tramitação da denúncia.
  */
 @Composable
 fun CardAcompanhamentoDenuncia(
@@ -620,8 +622,8 @@ fun CardAcompanhamentoDenuncia(
 }
 
 /**
- * Card interativo "Mensagens da equipe" em Liquid Glass puro que navega
- * para o chat da denúncia ao ser tocado.
+- Card interativo "Mensagens da equipe" em Liquid Glass puro que navega
+- para o chat da denúncia ao ser tocado.
  */
 @Composable
 fun CardMensagensEquipe(
@@ -733,8 +735,8 @@ fun CardMensagensEquipe(
 }
 
 /**
- * Card "Informações da denúncia" em Liquid Glass puro contendo as 4 pílulas:
- * Tipo (com medalha Liquid Glass + ícone vetorial), Quando, Onde e Envolvidos.
+- Card "Informações da denúncia" em Liquid Glass puro contendo as 4 pílulas:
+- Tipo (com medalha Liquid Glass + ícone vetorial), Quando, Onde e Envolvidos.
  */
 @Composable
 fun CardInformacoesDenuncia(
@@ -831,7 +833,7 @@ fun CardInformacoesDenuncia(
 }
 
 /**
- * Pílula individual de metadado dentro de "Informações da denúncia".
+- Pílula individual de metadado dentro de "Informações da denúncia".
  */
 @Composable
 private fun PillInformacaoDenuncia(
@@ -913,8 +915,8 @@ private fun PillInformacaoDenuncia(
 }
 
 /**
- * Medalha com anel externo em LiquidGlassSurface (idêntica ao BloomIconMedal)
- * e círculo interno verde escuro contendo o ícone de etiqueta/tag desenhado em Canvas.
+- Medalha com anel externo em LiquidGlassSurface (idêntica ao BloomIconMedal)
+- e círculo interno verde escuro contendo o ícone de etiqueta/tag desenhado em Canvas.
  */
 @Composable
 private fun MedalhaIconeTipoTag() {
@@ -975,9 +977,9 @@ private fun MedalhaIconeTipoTag() {
 }
 
 /**
- * Card "Relato:" em Liquid Glass puro que exibe no máximo as 4 primeiras linhas
- * do relato com reticências ("...") e botão "Ver completo v" / "Ver menos ^"
- * com atualização limpa de altura (sem gargalo de shader frame a frame).
+- Card "Relato:" em Liquid Glass puro que exibe no máximo as 4 primeiras linhas
+- do relato com reticências ("...") e botão "Ver completo v" / "Ver menos ^"
+- com atualização limpa de altura (sem gargalo de shader frame a frame).
  */
 @Composable
 fun CardRelatoResumoDenuncia(
@@ -1123,9 +1125,9 @@ fun CardRelatoResumoDenuncia(
 }
 
 /**
- * Wrapper local que mede a altura real do conteúdo dinâmico e entrega uma altura
- * explícita ao LiquidGlassSurface, garantindo que o efeito de refração, bisel
- * luminoso e sombra renderizem sem alterar o LiquidGlassSurface.kt.
+- Wrapper local que mede a altura real do conteúdo dinâmico e entrega uma altura
+- explícita ao LiquidGlassSurface, garantindo que o efeito de refração, bisel
+- luminoso e sombra renderizem sem alterar o LiquidGlassSurface.kt.
  */
 @Composable
 private fun LiquidGlassDynamicBox(

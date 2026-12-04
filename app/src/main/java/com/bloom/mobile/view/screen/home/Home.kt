@@ -59,6 +59,7 @@ import com.bloom.mobile.view.composable.home.Header
 import com.bloom.mobile.view.composable.home.MenuNavegationButton
 import com.bloom.mobile.view.composable.home.NovaTarefaLiquidOverlay
 import com.bloom.mobile.view.composable.home.SeletorAnoLiquidOverlay
+import com.bloom.mobile.view.composable.poupap.home.QuickAccessItem
 import com.bloom.mobile.viewModel.home.HomeViewModel
 import kotlinx.coroutines.delay
 
@@ -71,11 +72,12 @@ private enum class ActiveHomePopup {
 
 @Composable
 fun HomeScreen(
-    nomeUsuario: String = "Manoel",
+    nomeUsuario: String = "Liv",
     @DrawableRes backgroundResId: Int = R.drawable.bg_screens_all,
     homeViewModel: HomeViewModel = viewModel(),
-    onNavegarParaSessao: (String) -> Unit = {}
-) {
+    onNavegarParaSessao: (String) -> Unit = {},
+    onQuickAccessItemClick: (QuickAccessItem) -> Unit = {}
+){
     var activePopup by rememberSaveable { mutableStateOf(ActiveHomePopup.NONE) }
     var mostrarSeletorAno by rememberSaveable { mutableStateOf(false) }
     var mostrarNovaTarefa by rememberSaveable { mutableStateOf(false) }
@@ -170,6 +172,11 @@ fun HomeScreen(
                 onQuickAccessOpenChange = { open ->
                     activePopup = if (open) ActiveHomePopup.QUICK_ACCESS else ActiveHomePopup.NONE
                 },
+
+                onQuickAccessItemClick = { item ->
+                    onQuickAccessItemClick(item)
+                },
+
                 isSosOpen = activePopup == ActiveHomePopup.SOS,
                 onSosOpenChange = { open ->
                     activePopup = if (open) ActiveHomePopup.SOS else ActiveHomePopup.NONE

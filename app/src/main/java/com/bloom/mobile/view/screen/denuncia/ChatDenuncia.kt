@@ -27,7 +27,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -89,7 +88,7 @@ private enum class ActiveChatDenunciaPopup {
 }
 
 /**
- * Modelo de cada mensagem trocada no chat da denúncia.
+- Modelo de cada mensagem trocada no chat da denúncia.
  */
 data class MensagemDenunciaUiModel(
     val id: String,
@@ -135,6 +134,7 @@ fun ChatDenunciaScreen(
     onAlternarAnonimatoClick: (denunciaId: Int, novoAnonimo: Boolean) -> Unit = { _, _ -> },
     onEncerrarDenunciaClick: (denunciaId: Int) -> Unit = {},
     onVerDetalhesClick: (denunciaId: Int) -> Unit = {},
+    onHomeClick: () -> Unit = {},
     onProfileClick: () -> Unit = {},
     onQuickAccessItemClick: (QuickAccessItem) -> Unit = {},
     onTabSelected: (Int) -> Unit = {},
@@ -248,7 +248,8 @@ fun ChatDenunciaScreen(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .zIndex(20f),
-                selectedIndex = 1,
+                selectedIndex = -1,
+                onHomeClick = onHomeClick,
                 onTabSelected = onTabSelected,
                 isExplorePopupOpen = activePopup == ActiveChatDenunciaPopup.EXPLORE,
                 onExplorePopupOpenChange = { open ->
@@ -626,7 +627,7 @@ private fun ContainerChatDenunciaCard(
 }
 
 /**
- * Botão circular com anel translúcido e centro verde escuro contendo os 3 pontos verticais (⋮).
+- Botão circular com anel translúcido e centro verde escuro contendo os 3 pontos verticais (⋮).
  */
 @Composable
 private fun BotaoMenuTresPontos(
@@ -664,7 +665,7 @@ private fun BotaoMenuTresPontos(
 }
 
 /**
- * Menu contextual exibido ao acionar o botão de 3 pontos (⋮) no cabeçalho do chat.
+- Menu contextual exibido ao acionar o botão de 3 pontos (⋮) no cabeçalho do chat.
  */
 @Composable
 private fun MenuOpcoesChatDenuncia(
@@ -753,7 +754,7 @@ private fun ItemMenuChat(
 }
 
 /**
- * Balão de mensagem recebida da "Equipe de apoio" (alinhado à esquerda com medalha de escudo).
+- Balão de mensagem recebida da "Equipe de apoio" (alinhado à esquerda com medalha de escudo).
  */
 @Composable
 private fun BolhaMensagemEquipeApoio(
@@ -833,7 +834,7 @@ private fun BolhaMensagemEquipeApoio(
 }
 
 /**
- * Balão de mensagem enviada pelo(a) aluno(a) (alinhado à direita com avatar circular).
+- Balão de mensagem enviada pelo(a) aluno(a) (alinhado à direita com avatar circular).
  */
 @Composable
 private fun BolhaMensagemAluno(

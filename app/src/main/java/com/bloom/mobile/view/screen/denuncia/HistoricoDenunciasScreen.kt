@@ -72,7 +72,7 @@ private enum class ActiveHistoricoPopup {
 }
 
 /**
- * Status possíveis de uma denúncia na listagem (GET /denuncia).
+- Status possíveis de uma denúncia na listagem (GET /denuncia).
  */
 enum class StatusDenuncia(val label: String) {
     EM_ANDAMENTO("Em andamento"),
@@ -80,7 +80,7 @@ enum class StatusDenuncia(val label: String) {
 }
 
 /**
- * Modelo de apresentação de cada item da lista "Suas denúncias".
+- Modelo de apresentação de cada item da lista "Suas denúncias".
  */
 data class DenunciaResumoUiModel(
     val id: Int,
@@ -113,6 +113,7 @@ fun HistoricoDenunciasScreen(
     isLoading: Boolean = false,
     onVoltarClick: () -> Unit = {},
     onDenunciaClick: (Int) -> Unit = {},
+    onHomeClick: () -> Unit = {},
     onProfileClick: () -> Unit = {},
     onQuickAccessItemClick: (QuickAccessItem) -> Unit = {},
     onTabSelected: (Int) -> Unit = {},
@@ -290,7 +291,8 @@ fun HistoricoDenunciasScreen(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .zIndex(20f),
-                selectedIndex = 1,
+                selectedIndex = -1,
+                onHomeClick = onHomeClick,
                 onTabSelected = onTabSelected,
                 isExplorePopupOpen = activePopup == ActiveHistoricoPopup.EXPLORE,
                 onExplorePopupOpenChange = { open ->
@@ -303,8 +305,8 @@ fun HistoricoDenunciasScreen(
 }
 
 /**
- * Card individual em Liquid Glass puro para cada denúncia na lista "Suas denúncias",
- * exibindo título, pílula de status, data/hora, contador de novas mensagens e seta (>).
+- Card individual em Liquid Glass puro para cada denúncia na lista "Suas denúncias",
+- exibindo título, pílula de status, data/hora, contador de novas mensagens e seta (>).
  */
 @Composable
 fun CardHistoricoDenunciaItem(
@@ -478,8 +480,8 @@ fun CardHistoricoDenunciaItem(
 }
 
 /**
- * Pílula clara de status ("Em andamento" ou "Encerrada") no canto superior
- * direito de cada card de denúncia.
+- Pílula clara de status ("Em andamento" ou "Encerrada") no canto superior
+- direito de cada card de denúncia.
  */
 @Composable
 private fun BadgeStatusDenuncia(
@@ -560,9 +562,9 @@ private fun BadgeStatusDenuncia(
 }
 
 /**
- * Wrapper local que mede a altura real do conteúdo dinâmico e entrega uma altura
- * explícita ao LiquidGlassSurface, garantindo que o efeito de refração, bisel
- * luminoso e sombra renderizem sem alterar o LiquidGlassSurface.kt.
+- Wrapper local que mede a altura real do conteúdo dinâmico e entrega uma altura
+- explícita ao LiquidGlassSurface, garantindo que o efeito de refração, bisel
+- luminoso e sombra renderizem sem alterar o LiquidGlassSurface.kt.
  */
 @Composable
 private fun LiquidGlassDynamicBox(

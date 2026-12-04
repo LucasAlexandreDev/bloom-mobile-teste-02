@@ -1,19 +1,3 @@
-/*
-    Arquivo: DenunciaScreen.kt
-    Autor: Lucas Alexandre da Silva
-    Data: 02/12/2026
-    Descrição: Tela principal completa do módulo de Denúncias do Bloom (Tela 1 - Criar Denúncia).
-               Integra ProvideLiquidBackdrop, Header, MenuNavegationButton, botão Voltar com
-               atalho de Histórico ampliado e todo o formulário em Liquid Glass puro:
-               - Bloco "Sua segurança importa" (CardSeguranca)
-               - Seletor de "Tipo de denúncia" (OpcaoDenunciaItem)
-               - Seção "Quando aconteceu" (Data limitada ao ano atual e Horário em Liquid Glass)
-               - Caixa de seleção "Onde aconteceu" com popup de salas em Liquid Glass puro
-               - Seletor vertical de "Envolvidos" (OpcaoEnvolvidoItem)
-               - Campo de relato "Conte o que aconteceu" com bloqueio e borda vermelha em 5000 palavras
-               - Seção "Anexar provas (Máximo 4)" com seleção real da galeria e cards de prévia
-               - Status "Você está anônimo", seletor "Quero me identificar" e botão "Fazer denúncia".
-*/
 package com.bloom.mobile.view.screen.denuncia
 
 import android.content.Context
@@ -124,7 +108,7 @@ private const val LIMITE_PALAVRAS_RELATO = 5000
 private const val MAXIMO_PROVAS_ANEXADAS = 4
 
 /**
- * Modelo de cada imagem selecionada da galeria do dispositivo para anexar como prova.
+- Modelo de cada imagem selecionada da galeria do dispositivo para anexar como prova.
  */
 data class ProvaAnexada(
     val uri: Uri,
@@ -133,7 +117,7 @@ data class ProvaAnexada(
 )
 
 /**
- * Payload consolidado emitido ao acionar o botão final "Fazer denúncia".
+- Payload consolidado emitido ao acionar o botão final "Fazer denúncia".
  */
 data class NovaDenunciaFormState(
     val tipoDenuncia: String?,
@@ -153,6 +137,7 @@ fun DenunciaScreen(
     onAbrirSeletorLocalClick: () -> Unit = {},
     localSelecionado: String? = null,
     onEnviarDenunciaClick: (NovaDenunciaFormState) -> Unit = {},
+    onHomeClick: () -> Unit = {},
     onProfileClick: () -> Unit = {},
     onQuickAccessItemClick: (QuickAccessItem) -> Unit = {},
     onTabSelected: (Int) -> Unit = {},
@@ -762,7 +747,10 @@ fun DenunciaScreen(
                     activePopup = if (open) ActiveDenunciaPopup.SOS else ActiveDenunciaPopup.NONE
                 },
                 onProfileClick = onProfileClick,
-                onQuickAccessItemClick = onQuickAccessItemClick
+                onQuickAccessItemClick = { item ->
+                    activePopup = ActiveDenunciaPopup.NONE
+                    onQuickAccessItemClick(item)
+                }
             )
 
             // 5. Menu de navegação inferior padrão do aplicativo Bloom
@@ -770,7 +758,8 @@ fun DenunciaScreen(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .zIndex(20f),
-                selectedIndex = 1,
+                selectedIndex = -1,
+                onHomeClick = onHomeClick,
                 onTabSelected = onTabSelected,
                 isExplorePopupOpen = activePopup == ActiveDenunciaPopup.EXPLORE,
                 onExplorePopupOpenChange = { open ->
@@ -826,7 +815,7 @@ fun DenunciaScreen(
 }
 
 /**
- * Normaliza textos removendo acentos para permitir busca fluida na lista de salas.
+- Normaliza textos removendo acentos para permitir busca fluida na lista de salas.
  */
 private fun String.normalizarBuscaSala(): String =
     Normalizer.normalize(this, Normalizer.Form.NFD)
@@ -835,9 +824,9 @@ private fun String.normalizarBuscaSala(): String =
         .trim()
 
 /**
- * Popup modal em Liquid Glass puro para selecionar a sala/local da instituição,
- * com medalha superior de localização, barra de busca por sala, lista interativa
- * de opções e botões "Selecionar local" e "Cancelar".
+- Popup modal em Liquid Glass puro para selecionar a sala/local da instituição,
+- com medalha superior de localização, barra de busca por sala, lista interativa
+- de opções e botões "Selecionar local" e "Cancelar".
  */
 @Composable
 fun SeletorLocalLiquidOverlay(
@@ -1077,7 +1066,7 @@ fun SeletorLocalLiquidOverlay(
 }
 
 /**
- * Barra de pesquisa em Liquid Glass puro para filtrar as salas da instituição.
+- Barra de pesquisa em Liquid Glass puro para filtrar as salas da instituição.
  */
 @Composable
 private fun CampoBuscaSalaLiquid(
@@ -1214,8 +1203,8 @@ private fun CampoBuscaSalaLiquid(
 }
 
 /**
- * Card de opção de sala em Liquid Glass puro com ícone de localização à esquerda,
- * nome da sala no centro e indicador circular animado à direita.
+- Card de opção de sala em Liquid Glass puro com ícone de localização à esquerda,
+- nome da sala no centro e indicador circular animado à direita.
  */
 @Composable
 private fun OpcaoSalaLiquidItem(
@@ -1388,7 +1377,7 @@ private fun OpcaoSalaLiquidItem(
 }
 
 /**
- * Extrai nome real e tamanho formatado (em mb) da imagem escolhida na galeria.
+- Extrai nome real e tamanho formatado (em mb) da imagem escolhida na galeria.
  */
 private fun lerMetadadosProva(
     context: Context,
@@ -1424,8 +1413,8 @@ private fun lerMetadadosProva(
 }
 
 /**
- * Card em Liquid Glass puro para cada imagem anexada da galeria, contendo:
- * miniatura da foto, nome do arquivo, tamanho em mb e botão verde circular para remover.
+- Card em Liquid Glass puro para cada imagem anexada da galeria, contendo:
+- miniatura da foto, nome do arquivo, tamanho em mb e botão verde circular para remover.
  */
 @Composable
 fun CardProvaAnexada(
@@ -1584,7 +1573,7 @@ fun CardProvaAnexada(
 }
 
 /**
- * Botão verde sólido padrão da seção de denúncia ("Anexar prova" e "Fazer denúncia").
+- Botão verde sólido padrão da seção de denúncia ("Anexar prova" e "Fazer denúncia").
  */
 @Composable
 fun BotaoVerdeDenuncia(
@@ -1651,8 +1640,8 @@ fun BotaoVerdeDenuncia(
 }
 
 /**
- * Card informativo em Liquid Glass puro que exibe o estado atual de privacidade
- * ("Você está anônimo" por padrão ou "Você será identificado" ao marcar a opção abaixo).
+- Card informativo em Liquid Glass puro que exibe o estado atual de privacidade
+- ("Você está anônimo" por padrão ou "Você será identificado" ao marcar a opção abaixo).
  */
 @Composable
 fun CardStatusAnonimato(
@@ -1735,8 +1724,8 @@ fun CardStatusAnonimato(
 }
 
 /**
- * Pílula interativa em Liquid Glass puro para "Quero me identificar", com
- * BloomIconMedal à esquerda e indicador circular animado à direita.
+- Pílula interativa em Liquid Glass puro para "Quero me identificar", com
+- BloomIconMedal à esquerda e indicador circular animado à direita.
  */
 @Composable
 fun OpcaoIdentificacaoItem(
@@ -1931,7 +1920,7 @@ fun OpcaoIdentificacaoItem(
 }
 
 /**
- * Conta a quantidade de palavras de um texto separadas por espaços/quebras de linha.
+- Conta a quantidade de palavras de um texto separadas por espaços/quebras de linha.
  */
 private fun contarPalavras(texto: String): Int {
     val trimmed = texto.trim()
@@ -1940,7 +1929,7 @@ private fun contarPalavras(texto: String): Int {
 }
 
 /**
- * Garante o limite máximo de 5000 palavras bloqueando novas inserções ao atingir o teto.
+- Garante o limite máximo de 5000 palavras bloqueando novas inserções ao atingir o teto.
  */
 private fun limitarTextoPorPalavras(
     textoAtual: String,
@@ -1968,9 +1957,9 @@ private fun limitarTextoPorPalavras(
 }
 
 /**
- * Caixa de texto em Liquid Glass puro para "Conte o que aconteceu" com contador
- * de palavras (0/5000). Ao atingir 5000 palavras, bloqueia novas inserções e
- * destaca toda a borda e o contador em vermelho.
+- Caixa de texto em Liquid Glass puro para "Conte o que aconteceu" com contador
+- de palavras (0/5000). Ao atingir 5000 palavras, bloqueia novas inserções e
+- destaca toda a borda e o contador em vermelho.
  */
 @Composable
 fun CaixaRelatoDenuncia(
@@ -2119,8 +2108,8 @@ fun CaixaRelatoDenuncia(
 }
 
 /**
- * Componente reutilizável em Liquid Glass puro para cada opção de "Envolvidos",
- * empilhado verticalmente e com a mesma física e animação de seleção de OpcaoDenunciaItem.
+- Componente reutilizável em Liquid Glass puro para cada opção de "Envolvidos",
+- empilhado verticalmente e com a mesma física e animação de seleção de OpcaoDenunciaItem.
  */
 @Composable
 fun OpcaoEnvolvidoItem(
@@ -2296,8 +2285,8 @@ fun OpcaoEnvolvidoItem(
 }
 
 /**
- * Card reutilizável em Liquid Glass para os campos "Data" e "Horário"
- * na seção "Quando aconteceu".
+- Card reutilizável em Liquid Glass para os campos "Data" e "Horário"
+- na seção "Quando aconteceu".
  */
 @Composable
 fun CardDataHoraDenuncia(
@@ -2402,7 +2391,7 @@ fun CardDataHoraDenuncia(
 }
 
 /**
- * Caixa de seleção em Liquid Glass puro para "Onde aconteceu" (gatilho para popup).
+- Caixa de seleção em Liquid Glass puro para "Onde aconteceu" (gatilho para popup).
  */
 @Composable
 fun CaixaOndeAconteceu(
@@ -2488,8 +2477,8 @@ fun CaixaOndeAconteceu(
 }
 
 /**
- * Overlay modal em Liquid Glass puro para escolha de Mês e Dia delimitado
- * exclusivamente ao ano atual.
+- Overlay modal em Liquid Glass puro para escolha de Mês e Dia delimitado
+- exclusivamente ao ano atual.
  */
 @Composable
 private fun SeletorDataAnoAtualOverlay(
@@ -2795,8 +2784,8 @@ private fun SeletorDataAnoAtualOverlay(
 }
 
 /**
- * Overlay modal em Liquid Glass puro para escolha de Horário (Hora e Minuto)
- * seguindo a identidade visual e gradiente verde do Bloom.
+- Overlay modal em Liquid Glass puro para escolha de Horário (Hora e Minuto)
+- seguindo a identidade visual e gradiente verde do Bloom.
  */
 @Composable
 private fun SeletorHorarioLiquidOverlay(
@@ -3098,8 +3087,8 @@ private fun SeletorHorarioLiquidOverlay(
 }
 
 /**
- * Componente reutilizável em Liquid Glass puro para cada pílula de seleção
- * de Tipo de denúncia (Bullying, Assédio, Ameaça, Cyberbullying, Outro).
+- Componente reutilizável em Liquid Glass puro para cada pílula de seleção
+- de Tipo de denúncia (Bullying, Assédio, Ameaça, Cyberbullying, Outro).
  */
 @Composable
 fun OpcaoDenunciaItem(
@@ -3302,8 +3291,8 @@ fun OpcaoDenunciaItem(
 }
 
 /**
- * Componente reutilizável em Liquid Glass puro para os 3 cards informativos
- * de segurança e privacidade da denúncia, utilizando o BloomIconMedal oficial.
+- Componente reutilizável em Liquid Glass puro para os 3 cards informativos
+- de segurança e privacidade da denúncia, utilizando o BloomIconMedal oficial.
  */
 @Composable
 fun CardSeguranca(
@@ -3372,9 +3361,9 @@ fun CardSeguranca(
 }
 
 /**
- * Wrapper local que mede a altura real do conteúdo dinâmico e entrega uma altura
- * explícita ao LiquidGlassSurface (igual ao padrão do HomeScreen), garantindo que o
- * efeito de refração, bisel luminoso e sombra renderizem sem alterar o LiquidGlassSurface.kt.
+- Wrapper local que mede a altura real do conteúdo dinâmico e entrega uma altura
+- explícita ao LiquidGlassSurface (igual ao padrão do HomeScreen), garantindo que o
+- efeito de refração, bisel luminoso e sombra renderizem sem alterar o LiquidGlassSurface.kt.
  */
 @Composable
 private fun LiquidGlassDynamicBox(

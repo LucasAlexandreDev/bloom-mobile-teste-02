@@ -59,6 +59,8 @@ fun MenuNavegationButton(
     modifier: Modifier = Modifier,
     selectedIndex: Int? = null,
     onTabSelected: (Int) -> Unit = {},
+    onHomeClick: () -> Unit = {},
+    onConfiguracoesClick: () -> Unit = {},
     isExplorePopupOpen: Boolean? = null,
     onExplorePopupOpenChange: ((Boolean) -> Unit)? = null,
     onExploreItemClick: (MenuExploreItem) -> Unit = {},
@@ -176,6 +178,7 @@ fun MenuNavegationButton(
                                 setExplorePopup(false)
                                 internalSelectedIndex = 0
                                 onTabSelected(0)
+                                onHomeClick()
                             }
                         ),
                     contentAlignment = Alignment.Center
@@ -305,6 +308,7 @@ fun MenuNavegationButton(
                                 setExplorePopup(false)
                                 internalSelectedIndex = 2
                                 onTabSelected(2)
+                                onConfiguracoesClick()
                             }
                         ),
                     contentAlignment = Alignment.Center

@@ -109,7 +109,7 @@ fun AcessoRapido(
     @DrawableRes diarioImageResId: Int = R.drawable.diario,
     @DrawableRes tarefasImageResId: Int = R.drawable.tarefas,
     @DrawableRes musicaImageResId: Int = R.drawable.musica,
-    @DrawableRes ideiasImageResId: Int = R.drawable.ideias,
+    @DrawableRes denunciaImageResId: Int = R.drawable.chat_denuncia,
     @DrawableRes mascoteImageResId: Int = R.drawable.mascote
 ) {
     val DarkGreenText = Color(0xFF344932)
@@ -120,7 +120,7 @@ fun AcessoRapido(
         diarioImageResId,
         tarefasImageResId,
         musicaImageResId,
-        ideiasImageResId,
+        denunciaImageResId,
         mascoteImageResId
     ) {
         listOf(
@@ -128,7 +128,7 @@ fun AcessoRapido(
             QuickAccessItem(id = "diario", label = "Diario", imageResId = diarioImageResId),
             QuickAccessItem(id = "tarefas", label = "Tarefas", imageResId = tarefasImageResId),
             QuickAccessItem(id = "musica", label = "Musica", imageResId = musicaImageResId),
-            QuickAccessItem(id = "ideias", label = "Ideias", imageResId = ideiasImageResId),
+            QuickAccessItem(id = "denuncia", label = "Denúncia", imageResId = denunciaImageResId),
             QuickAccessItem(id = "mascote", label = "Mascote", imageResId = mascoteImageResId)
         )
     }
@@ -253,7 +253,10 @@ fun AcessoRapido(
                                                 enabled = visible,
                                                 textColor = DarkGreenText,
                                                 modifier = Modifier.weight(1f),
-                                                onClick = { onItemClick(item) }
+                                                onClick = {
+                                                    onDismiss()
+                                                    onItemClick(item)
+                                                }
                                             )
                                         }
                                     }
